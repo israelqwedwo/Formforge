@@ -174,6 +174,9 @@ export default function App() {
   const [week, setWeek] = useState(1);
   const [workoutStarted, setWorkoutStarted] = useState(false);
   const [expandedExercise, setExpandedExercise] = useState<string | null>(null);
+  const [setReps, setSetReps] = useState<Record<string, string>>({});
+  const [restSeconds, setRestSeconds] = useState(0);
+  const [restRunning, setRestRunning] = useState(false);
   const [sessionStartedAt, setSessionStartedAt] = useState<number | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(!isSupabaseConfigured);
@@ -181,6 +184,15 @@ export default function App() {
     try { return JSON.parse(localStorage.getItem(localKey) || '[]'); } catch { return []; }
   });
   const [syncMessage, setSyncMessage] = useState('');
+
+  useEffect(() => {
+    if (!restRunning || restSeconds <= 0) {
+      if (restSeconds <= 0) setRestRunning(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setRestSeconds(value => Math.max(0, value - 1)), 1000);
+    return () => window.clearTimeout(timer);
+  }, [restRunning, restSeconds]);
 
   useEffect(() => {
     if (!supabase) return;
@@ -226,7 +238,7 @@ export default function App() {
       }
       const { data: sets, error: setsError } = await supabase!
         .from('workout_sets')
-        .select('session_id, exercise_key, set_number, is_completed')
+        .select('session_id, exercise_key, set_number, reps, is_completed')
         .eq('user_id', user!.id)
         .in('session_id', sessionIds)
         .eq('is_completed', true);
@@ -235,13 +247,18 @@ export default function App() {
         return;
       }
       const keys = new Set<string>();
+      const repValues: Record<string, string> = {};
       for (const set of sets ?? []) {
         const dayKey = dayBySession.get(set.session_id);
         if (!dayKey) continue;
         const index = Number(String(dayKey.dayKey).replace('day-', '')) - 1;
-        if (Number.isInteger(index) && index >= 0 && index < days.length) keys.add(`${dayKey.weekNumber - 1}:${index}:${set.exercise_key}:${set.set_number}`);
+        if (Number.isInteger(index) && index >= 0 && index < days.length) {
+          const key = `${dayKey.weekNumber - 1}:${index}:${set.exercise_key}:${set.set_number}`;
+          keys.add(key);
+          if (Number(set.reps) > 0) repValues[key] = String(set.reps);
+        }
       }
-      if (active) { setDone([...keys]); setSyncMessage('Progress sync is on.'); }
+      if (active) { setDone([...keys]); setSetReps(repValues); setSyncMessage('Progress sync is on.'); }
     }
     void loadCloudProgress();
     return () => { active = false; };
@@ -401,7 +418,8 @@ export default function App() {
     const shouldComplete = !done.includes(key);
     const next = shouldComplete ? [...done, key] : done.filter(value => value !== key);
     setDone(next);
-    if (!user || !supabase) { localStorage.setItem(localKey, JSON.stringify(next)); return; }
+    if (shouldComplete) { setRestSeconds(60); setRestRunning(true); }
+    if (!user || !supabase) { localStorage.setItem(localKey, JSON.stringify(next)); localStorage.setItem('formforge-set-reps-v1', JSON.stringify(setReps)); return; }
     setSyncMessage('Saving your set…');
     try {
       const dayKey = `day-${day + 1}`;
@@ -415,7 +433,7 @@ export default function App() {
       }
       const keyForDatabase = exerciseKey(item);
       if (shouldComplete) {
-        const { error } = await supabase.from('workout_sets').upsert({ session_id: session.id, user_id: user.id, exercise_key: keyForDatabase, exercise_name: item, set_number: setNumber, reps: 0, is_completed: true }, { onConflict: 'session_id,exercise_key,set_number' });
+        const { error } = await supabase.from('workout_sets').upsert({ session_id: session.id, user_id: user.id, exercise_key: keyForDatabase, exercise_name: item, set_number: setNumber, reps: Math.max(0, Number(setReps[key] || 0)), is_completed: true }, { onConflict: 'session_id,exercise_key,set_number' });
         if (error) throw error;
       } else {
         const { error } = await supabase.from('workout_sets').delete().eq('session_id', session.id).eq('exercise_key', keyForDatabase).eq('set_number', setNumber);
@@ -453,13 +471,14 @@ export default function App() {
         <section className="workout-card"><div className="hero-top"><span>DAY 0{day + 1} · {current.minutes} MIN APPROX.</span><span className="tag">WEEK 0{week}</span></div><h2>{current.name}</h2><p>{current.focus}</p>
           <div className="session-summary"><span>{current.items.length} movements</span><span>3 sets each</span><span>{current.minutes} min</span></div>
           {!workoutStarted ? <button className="primary wide" onClick={() => { setWorkoutStarted(true); setSessionStartedAt(Date.now()); setExpandedExercise(current.items[0]); }}>Start this workout <ArrowRight size={17} /></button> : <div className="session-live"><span className="live-dot"/> WORKOUT IN PROGRESS <button className="text-btn" onClick={() => { setWorkoutStarted(false); setExpandedExercise(null); }}>Exit session</button></div>}
+          {restSeconds > 0 && <div className="rest-timer"><div><span className="eyebrow">RECOVERY TIME</span><strong>{String(Math.floor(restSeconds / 60)).padStart(2, '0')}:{String(restSeconds % 60).padStart(2, '0')}</strong></div><div><button className="secondary" onClick={() => { setRestSeconds(60); setRestRunning(true); }}>+60 sec</button><button className="text-btn" onClick={() => { setRestSeconds(0); setRestRunning(false); }}>Skip rest</button></div></div>}
           {current.items.map((item, i) => {
             const checked = [1,2,3].every(setNumber => done.includes(`${progressKey(week - 1, day, item)}:${setNumber}`));
             const guide = exerciseGuides[item] ?? { target: '3 sets · controlled reps', coaching: 'Move with control and breathe steadily throughout the movement.', easier: 'Reduce the range or use a supported variation.' };
             const isExpanded = expandedExercise === item;
             return <div className={'exercise-panel ' + (checked ? 'exercise-done' : '')} key={item}>
               <button className="exercise" onClick={() => setExpandedExercise(isExpanded ? null : item)} aria-expanded={isExpanded}><span className={'check ' + (checked ? 'checked' : '')}>{checked ? <Check size={15} /> : i + 1}</span><span>{item}<small>{guide.target}</small></span><span className="exercise-chevron">{isExpanded ? '−' : '+'}</span></button>
-              {isExpanded && <div className="exercise-detail"><p>{guide.coaching}</p><div><b>Make it easier</b><span>{guide.easier}</span></div><div className="set-tracker"><span className="eyebrow">LOG YOUR SETS</span>{[1,2,3].map(setNumber => { const setChecked = done.includes(`${progressKey(week - 1, day, item)}:${setNumber}`); return <button key={setNumber} className={'set-chip ' + (setChecked ? 'set-complete' : '')} onClick={() => void toggleSet(item,setNumber)}><span>{setChecked ? '✓' : `SET 0${setNumber}`}</span><small>{setChecked ? 'Completed' : 'Tap when done'}</small></button>; })}</div></div>}
+              {isExpanded && <div className="exercise-detail"><p>{guide.coaching}</p><div><b>Make it easier</b><span>{guide.easier}</span></div><div className="set-tracker"><span className="eyebrow">LOG YOUR SETS · REPS OR SECONDS</span>{[1,2,3].map(setNumber => { const setKey = `${progressKey(week - 1, day, item)}:${setNumber}`; const setChecked = done.includes(setKey); return <div className="set-entry" key={setNumber}><label>SET 0{setNumber}<input aria-label={`Set ${setNumber} reps or seconds for ${item}`} type="number" min="0" inputMode="numeric" value={setReps[setKey] ?? ''} onChange={event => setSetReps(current => ({ ...current, [setKey]: event.target.value }))} placeholder="0" /></label><button className={'set-chip ' + (setChecked ? 'set-complete' : '')} onClick={() => void toggleSet(item,setNumber)}><span>{setChecked ? '✓ DONE' : 'COMPLETE SET'}</span><small>{setChecked ? 'Tap to undo' : 'Save this set'}</small></button></div>; })}</div></div>}
             </div>;
           })}
           <p className="hint">Quality comes before quantity. Rest 60–90 seconds between sets. Stop if you feel pain, dizziness or unusual discomfort.</p>
