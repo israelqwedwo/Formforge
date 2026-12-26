@@ -280,6 +280,10 @@ export default function App() {
   const [profileMessage, setProfileMessage] = useState('');
   const [profileError, setProfileError] = useState('');
   const [fitnessGoal, setFitnessGoal] = useState('improve_fitness');
+  const [fitnessLevel, setFitnessLevel] = useState('beginner');
+  const [trainingDays, setTrainingDays] = useState(3);
+  const [sessionLengthMinutes, setSessionLengthMinutes] = useState(30);
+  const [equipmentPreference, setEquipmentPreference] = useState('bodyweight');
   const [heightCm, setHeightCm] = useState('');
   const [weightKg, setWeightKg] = useState('');
   const [avatarPath, setAvatarPath] = useState('');
@@ -423,7 +427,7 @@ export default function App() {
       setProfileError('');
       const { data, error } = await supabase!
         .from('profiles')
-        .select('display_name, fitness_goal, height_cm, weight_kg, avatar_path')
+        .select('display_name, fitness_goal, height_cm, weight_kg, avatar_path, fitness_level, training_days_per_week, session_length_minutes, equipment_preference')
         .eq('id', user!.id)
         .maybeSingle();
       if (!active) return;
@@ -431,6 +435,10 @@ export default function App() {
       else {
         setProfileName(data?.display_name ?? String(user!.user_metadata?.display_name ?? ''));
         setFitnessGoal(data?.fitness_goal ?? 'improve_fitness');
+        setFitnessLevel(data?.fitness_level ?? String(user!.user_metadata?.fitness_level ?? 'beginner'));
+        setTrainingDays(data?.training_days_per_week ?? Number(user!.user_metadata?.training_days_per_week ?? 3));
+        setSessionLengthMinutes(data?.session_length_minutes ?? Number(user!.user_metadata?.session_length_minutes ?? 30));
+        setEquipmentPreference(data?.equipment_preference ?? String(user!.user_metadata?.equipment_preference ?? 'bodyweight'));
         setHeightCm(data?.height_cm == null ? '' : String(data.height_cm));
         setWeightKg(data?.weight_kg == null ? '' : String(data.weight_kg));
         setProfileSnapshot({ name: data?.display_name ?? String(user!.user_metadata?.display_name ?? ''), goal: data?.fitness_goal ?? 'improve_fitness', height: data?.height_cm == null ? '' : String(data.height_cm), weight: data?.weight_kg == null ? '' : String(data.weight_kg) });
@@ -703,6 +711,11 @@ export default function App() {
             {profileSnapshot && (profileSnapshot.name !== profileName.trim() || profileSnapshot.goal !== fitnessGoal || profileSnapshot.height !== heightCm || profileSnapshot.weight !== weightKg) && <p className="field-note">You have unsaved changes.</p>}
             <button className="primary wide" disabled={profileSaving || !profileName.trim() || !profileSnapshot || (profileSnapshot.name === profileName.trim() && profileSnapshot.goal === fitnessGoal && profileSnapshot.height === heightCm && profileSnapshot.weight === weightKg)}>{profileSaving ? 'Saving…' : 'Save profile'} <Check size={17} /></button>
           </form>}
+        </section>
+        <section className="section profile-section">
+          <div className="section-head"><div><p className="eyebrow">YOUR TRAINING PREFERENCES</p><h2>Your starting point</h2></div><BookOpen size={19}/></div>
+          <div className="profile-stats"><div><strong>{fitnessLevel.charAt(0).toUpperCase()+fitnessLevel.slice(1)}</strong><span>Experience level</span></div><div><strong>{trainingDays} days</strong><span>Per week</span></div><div><strong>{sessionLengthMinutes} min</strong><span>Usual session</span></div></div>
+          <p className="field-note">Equipment: {equipmentPreference === 'bodyweight' ? 'No equipment' : equipmentPreference === 'basic' ? 'A few basics' : 'Full gym access'}. These preferences are saved with your account and help guide future training recommendations.</p>
         </section>
         <section className="section profile-section">
           <div className="section-head"><div><p className="eyebrow">YOUR ACTIVITY</p><h2>Training snapshot</h2></div></div>
