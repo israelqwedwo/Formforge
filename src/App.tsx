@@ -1,5 +1,6 @@
-import { FormEvent, useEffect, useMemo, useState } from 'react';
-import { User } from '@supabase/supabase-js';
+import { useEffect, useMemo, useState } from 'react';
+import type { FormEvent } from 'react';
+import type { User } from '@supabase/supabase-js';
 import { Activity, ArrowRight, Check, Dumbbell, Flame, Home, LogOut, TrendingUp } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 
