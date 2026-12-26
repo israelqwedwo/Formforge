@@ -362,3 +362,7 @@ nav button.active svg{filter:drop-shadow(0 0 7px #c7f36b55)}
 .exercise-visual-credit{display:inline-block;margin-top:9px;color:#aab8aa;font-size:9px;text-decoration:underline;text-underline-offset:3px}
 .exercise-visual-credit:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
 @media(max-width:380px){.exercise-visual{padding:9px}.exercise-visual-poses{gap:6px}}
+
+
+/* Dataset attribution */
+.app-credits{padding:0 24px 112px;text-align:center;color:#879489;font:10px 'DM Mono';letter-spacing:.2px}.app-credits a{color:var(--lime);text-decoration:underline;text-underline-offset:3px}
