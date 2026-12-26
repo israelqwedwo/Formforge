@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { User } from '@supabase/supabase-js';
-import { Activity, ArrowRight, Check, Dumbbell, Flame, Home, LogOut, TrendingUp } from 'lucide-react';
+import { Activity, ArrowRight, Check, Dumbbell, Flame, Home, LogOut, TrendingUp, UserRound } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 
 const days = [
@@ -101,7 +101,12 @@ function AuthScreen() {
 }
 
 export default function App() {
-  const [tab, setTab] = useState<'home' | 'plan' | 'progress'>('home');
+  const [tab, setTab] = useState<'home' | 'plan' | 'progress' | 'profile'>('home');
+  const [profileName, setProfileName] = useState('');
+  const [profileLoading, setProfileLoading] = useState(false);
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [profileMessage, setProfileMessage] = useState('');
+  const [profileError, setProfileError] = useState('');
   const [day, setDay] = useState(0);
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(!isSupabaseConfigured);
@@ -174,6 +179,52 @@ export default function App() {
     void loadCloudProgress();
     return () => { active = false; };
   }, [user]);
+
+  useEffect(() => {
+    if (!supabase || !user) {
+      setProfileName('');
+      return;
+    }
+    let active = true;
+    async function loadProfile() {
+      setProfileLoading(true);
+      setProfileError('');
+      const { data, error } = await supabase!
+        .from('profiles')
+        .select('display_name')
+        .eq('id', user!.id)
+        .maybeSingle();
+      if (!active) return;
+      if (error) setProfileError('We could not load your profile. Please try again.');
+      else setProfileName(data?.display_name ?? String(user!.user_metadata?.display_name ?? ''));
+      setProfileLoading(false);
+    }
+    void loadProfile();
+    return () => { active = false; };
+  }, [user]);
+
+  async function saveProfile(event: FormEvent) {
+    event.preventDefault();
+    if (!supabase || !user) return;
+    const cleanName = profileName.trim();
+    if (!cleanName) {
+      setProfileError('Please enter your name.');
+      return;
+    }
+    setProfileSaving(true);
+    setProfileError('');
+    setProfileMessage('');
+    const { error } = await supabase
+      .from('profiles')
+      .update({ display_name: cleanName, updated_at: new Date().toISOString() })
+      .eq('id', user.id);
+    setProfileSaving(false);
+    if (error) setProfileError('Your changes could not be saved. Please try again.');
+    else {
+      setProfileName(cleanName);
+      setProfileMessage('Your profile has been updated.');
+    }
+  }
 
   const current = days[day];
   const completed = useMemo(() => done.length, [done]);
@@ -262,6 +313,25 @@ export default function App() {
         })}<p className="hint">Choose a variation that lets you maintain good form. Rest as needed and stop if you feel pain, dizziness, or unusual discomfort.</p></section>
         <button className="primary wide" onClick={() => setTab('progress')}>Review progress <ArrowRight size={17} /></button>
       </>}
+      {tab === 'profile' && <>
+        <p className="eyebrow">YOUR ACCOUNT</p><h1>Your<br /><em>profile.</em></h1>
+        <section className="profile-card">
+          <div className="profile-avatar"><UserRound size={25} /></div>
+          <div><h2>{profileName || 'Your profile'}</h2><p>FormForge member</p></div>
+        </section>
+        <section className="section profile-section">
+          <div className="section-head"><div><p className="eyebrow">PERSONAL DETAILS</p><h2>Account information</h2></div></div>
+          {profileLoading ? <p className="sync-status">Loading your profile…</p> : <form className="profile-form" onSubmit={saveProfile}>
+            <label>Display name<input value={profileName} onChange={e => { setProfileName(e.target.value); setProfileMessage(''); }} maxLength={80} placeholder="Enter your name" required /></label>
+            <label>Email address<input value={user?.email ?? ''} readOnly disabled /></label>
+            <p className="field-note">Your email is linked to your sign-in account and cannot be changed here.</p>
+            {profileError && <p className="auth-error" role="alert">{profileError}</p>}
+            {profileMessage && <p className="auth-message" role="status">{profileMessage}</p>}
+            <button className="primary wide" disabled={profileSaving || !profileName.trim()}>{profileSaving ? 'Saving…' : 'Save changes'} <Check size={17} /></button>
+          </form>}
+        </section>
+        <p className="sync-status">Your profile details are private to your account.</p>
+      </>}
       {tab === 'progress' && <>
         <p className="eyebrow">CONSISTENCY BUILDS STRENGTH</p><h1>Your work,<br /><em>measured.</em></h1>
         <section className="hero"><span className="eyebrow">EXERCISES CHECKED</span><div className="big-number">{completed}</div><p>{user ? 'Your completed exercises are saved to your FormForge account.' : 'Exercise checkmarks are saved on this device.'}</p></section>
@@ -271,6 +341,6 @@ export default function App() {
         <section className="section"><h2>Training principles</h2><div className="principle"><Flame /><span><b>Start manageable</b><small>Build a repeatable habit before adding volume.</small></span></div><div className="principle"><Dumbbell /><span><b>Prioritise form</b><small>Use easier variations whenever technique slips.</small></span></div><div className="principle"><TrendingUp /><span><b>Progress gradually</b><small>Add reps or difficulty only when ready.</small></span></div></section>
       </>}
     </main>
-    <nav><button className={tab === 'home' ? 'active' : ''} onClick={() => setTab('home')}><Home /><span>Home</span></button><button className={tab === 'plan' ? 'active' : ''} onClick={() => setTab('plan')}><Dumbbell /><span>Programme</span></button><button className={tab === 'progress' ? 'active' : ''} onClick={() => setTab('progress')}><TrendingUp /><span>Progress</span></button></nav>
+    <nav><button className={tab === 'home' ? 'active' : ''} onClick={() => setTab('home')}><Home /><span>Home</span></button><button className={tab === 'plan' ? 'active' : ''} onClick={() => setTab('plan')}><Dumbbell /><span>Programme</span></button><button className={tab === 'progress' ? 'active' : ''} onClick={() => setTab('progress')}><TrendingUp /><span>Progress</span></button><button className={tab === 'profile' ? 'active' : ''} onClick={() => setTab('profile')}><UserRound /><span>Profile</span></button></nav>
   </div>;
 }
