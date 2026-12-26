@@ -15,7 +15,27 @@ const days = [
 const localKey = 'formforge-completed-v2';
 const programSlug = 'formforge-four-week-bodyweight';
 const exerciseKey = (name: string) => name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const progressKey = (dayIndex: number, name: string) => `${dayIndex}:${exerciseKey(name)}`;
+const progressKey = (weekIndex: number, dayIndex: number, name: string) => `${weekIndex}:${dayIndex}:${exerciseKey(name)}`;
+
+const exerciseGuides: Record<string, { target: string; coaching: string; easier: string }> = {
+  'Push-ups': { target: '3 sets · 8–12 reps', coaching: 'Keep your body in one straight line. Lower with control, then press the floor away.', easier: 'Place your hands on a sturdy raised surface or lower your knees.' },
+  'Pike push-ups': { target: '3 sets · 6–10 reps', coaching: 'Keep hips high, bend your elbows and lower the crown of your head towards the floor.', easier: 'Shorten the range of motion and keep your feet wider.' },
+  'Close-grip push-ups': { target: '3 sets · 6–10 reps', coaching: 'Keep elbows close to your ribs and brace your midsection throughout.', easier: 'Use an elevated surface or knee-supported position.' },
+  'Forearm plank': { target: '3 sets · 20–40 sec', coaching: 'Stack elbows under shoulders, squeeze glutes and avoid letting your lower back sag.', easier: 'Drop to your knees while keeping a straight line from shoulders to knees.' },
+  'Prone swimmers': { target: '3 sets · 10–12 reps', coaching: 'Lie face down and sweep your arms slowly while keeping your chest lightly lifted.', easier: 'Keep your chest down and move one arm at a time.' },
+  'Superman hold': { target: '3 sets · 15–25 sec', coaching: 'Lift arms and legs gently; keep your neck neutral and avoid forcing your lower back.', easier: 'Lift only your arms or only your legs.' },
+  'Reverse snow angels': { target: '3 sets · 8–12 reps', coaching: 'Move your arms in a wide arc with control, keeping shoulders away from your ears.', easier: 'Bend your elbows slightly and reduce the range.' },
+  'Bird dog': { target: '3 sets · 8 each side', coaching: 'Reach opposite arm and leg long without rotating your hips.', easier: 'Move one limb at a time.' },
+  'Bodyweight squats': { target: '3 sets · 10–15 reps', coaching: 'Sit your hips back, keep your heels grounded and track knees over toes.', easier: 'Use a chair or reduce squat depth.' },
+  'Reverse lunges': { target: '3 sets · 8 each side', coaching: 'Step back softly, lower under control and keep your front foot planted.', easier: 'Hold a wall for balance and make the step shorter.' },
+  'Glute bridges': { target: '3 sets · 12–15 reps', coaching: 'Drive through your heels and squeeze your glutes at the top without arching your back.', easier: 'Use a smaller lift and pause briefly.' },
+  'Dead bug': { target: '3 sets · 8 each side', coaching: 'Keep your lower back gently anchored as opposite arm and leg extend.', easier: 'Move only your legs or keep knees bent.' },
+  'Diamond push-ups': { target: '3 sets · 6–10 reps', coaching: 'Keep hands close beneath your chest and elbows controlled.', easier: 'Widen your hand position or use an elevated surface.' },
+  'Plank shoulder taps': { target: '3 sets · 10 each side', coaching: 'Tap opposite shoulders while resisting hip rotation.', easier: 'Widen your feet or perform from your knees.' },
+  'Arm circles': { target: '3 sets · 30 sec', coaching: 'Use small controlled circles, then reverse direction.', easier: 'Make the circles smaller and slower.' },
+  'Tempo squats': { target: '3 sets · 8–12 reps', coaching: 'Lower for three seconds, pause briefly, then stand smoothly.', easier: 'Use regular bodyweight squats.' },
+  'Mountain climbers': { target: '3 sets · 20–30 sec', coaching: 'Keep shoulders over wrists and alternate knees without bouncing your hips.', easier: 'Slow the pace or step one foot forward at a time.' },
+};
 
 
 async function compressProfilePhoto(file: File): Promise<File> {
@@ -151,6 +171,10 @@ export default function App() {
   const [securityMessage, setSecurityMessage] = useState('');
   const [securityError, setSecurityError] = useState('');
   const [day, setDay] = useState(0);
+  const [week, setWeek] = useState(1);
+  const [workoutStarted, setWorkoutStarted] = useState(false);
+  const [expandedExercise, setExpandedExercise] = useState<string | null>(null);
+  const [sessionStartedAt, setSessionStartedAt] = useState<number | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(!isSupabaseConfigured);
   const [done, setDone] = useState<string[]>(() => {
@@ -190,12 +214,13 @@ export default function App() {
         .select('id, day_key')
         .eq('user_id', user!.id)
         .eq('program_slug', programSlug)
-        .eq('week_number', 1);
+        .select('id, day_key, week_number')
+        .eq('program_slug', programSlug);
       if (sessionsError) {
         if (active) setSyncMessage('Could not load cloud progress. Check your connection and try again.');
         return;
       }
-      const dayBySession = new Map((sessions ?? []).map(row => [row.id, row.day_key]));
+      const dayBySession = new Map((sessions ?? []).map(row => [row.id, { dayKey: row.day_key, weekNumber: row.week_number }]));
       const sessionIds = [...dayBySession.keys()];
       if (!sessionIds.length) {
         if (active) { setDone([]); setSyncMessage('Progress sync is on.'); }
@@ -214,8 +239,8 @@ export default function App() {
       const keys = new Set<string>();
       for (const set of sets ?? []) {
         const dayKey = dayBySession.get(set.session_id);
-        const index = Number(String(dayKey).replace('day-', '')) - 1;
-        if (Number.isInteger(index) && index >= 0 && index < days.length) keys.add(`${index}:${set.exercise_key}`);
+        const index = Number(String(dayKey.dayKey).replace('day-', '')) - 1;
+        if (Number.isInteger(index) && index >= 0 && index < days.length) keys.add(`${dayKey.weekNumber - 1}:${index}:${set.exercise_key}`);
       }
       if (active) { setDone([...keys]); setSyncMessage('Progress sync is on.'); }
     }
@@ -352,7 +377,7 @@ export default function App() {
   const completedWorkoutDays = useMemo(() => new Set(done.map(key => key.split(':')[0])).size, [done]);
 
   async function toggle(item: string) {
-    const key = progressKey(day, item);
+    const key = progressKey(week - 1, day, item);
     const shouldComplete = !done.includes(key);
     const next = shouldComplete ? [...done, key] : done.filter(value => value !== key);
     setDone(next);
@@ -370,7 +395,7 @@ export default function App() {
         .select('id')
         .eq('user_id', user.id)
         .eq('program_slug', programSlug)
-        .eq('week_number', 1)
+        .eq('week_number', week)
         .eq('day_key', dayKey)
         .eq('status', 'in_progress')
         .maybeSingle();
@@ -378,7 +403,7 @@ export default function App() {
       if (!session) {
         const { data, error } = await supabase
           .from('workout_sessions')
-          .insert({ user_id: user.id, program_slug: programSlug, week_number: 1, day_key: dayKey })
+          .insert({ user_id: user.id, program_slug: programSlug, week_number: week, day_key: dayKey })
           .select('id')
           .single();
         if (error) throw error;
@@ -427,13 +452,26 @@ export default function App() {
         <section className="section"><div className="section-head"><div><p className="eyebrow">THE ROUTINE</p><h2>Your week at a glance</h2></div><button className="text-btn" onClick={() => setTab('plan')}>View plan <ArrowRight size={15} /></button></div>{days.map((d, i) => <button className="day-row" key={d.name} onClick={() => { setDay(i); setTab('plan'); }}><span className="day-no">0{i + 1}</span><span className="day-copy"><b>{d.name}</b><small>{d.focus}</small></span><span className="duration">{d.minutes} min</span></button>)}</section>
       </>}
       {tab === 'plan' && <>
-        <p className="eyebrow">FOUR-WEEK PROGRAMME</p><h1>Train with<br /><em>purpose.</em></h1>
-        <div className="day-tabs">{days.map((d, i) => <button className={day === i ? 'selected' : ''} onClick={() => setDay(i)} key={d.name}>0{i + 1}</button>)}</div>
-        <section className="workout-card"><div className="hero-top"><span>DAY 0{day + 1} · {current.minutes} MIN APPROX.</span><span className="tag">FOUNDATION</span></div><h2>{current.name}</h2><p>{current.focus}</p>{current.items.map((item, i) => {
-          const checked = done.includes(progressKey(day, item));
-          return <button className="exercise" key={item} onClick={() => void toggle(item)}><span className={'check ' + (checked ? 'checked' : '')}>{checked ? <Check size={15} /> : i + 1}</span><span>{item}<small>{i === 3 ? 'Controlled hold' : '3 sets · quality reps'}</small></span></button>;
-        })}<p className="hint">Choose a variation that lets you maintain good form. Rest as needed and stop if you feel pain, dizziness, or unusual discomfort.</p></section>
-        <button className="primary wide" onClick={() => setTab('progress')}>Review progress <ArrowRight size={17} /></button>
+        <p className="eyebrow">FOUR-WEEK TRAINING PLAN</p><h1>Build your<br /><em>foundation.</em></h1>
+        <p className="intro">Five focused sessions each week. Choose your week and training day, then open each movement for coaching cues and a suitable variation.</p>
+        <div className="week-tabs" aria-label="Choose training week">{[1,2,3,4].map(value => <button key={value} className={week === value ? 'selected' : ''} onClick={() => { setWeek(value); setWorkoutStarted(false); setExpandedExercise(null); }}>WEEK 0{value}</button>)}</div>
+        <div className="week-focus"><span className="eyebrow">WEEK 0{week} FOCUS</span><strong>{['Learn the movements','Build consistency','Increase your work','Own your technique'][week-1]}</strong><p>{['Move slowly and learn each pattern. Stop each set with energy left.','Repeat the movements with steadier form and consistent effort.','Add a few reps where your technique stays strong.','Consolidate your progress without sacrificing control.'][week-1]}</p></div>
+        <div className="day-tabs">{days.map((d, i) => <button className={day === i ? 'selected' : ''} onClick={() => { setDay(i); setWorkoutStarted(false); setExpandedExercise(null); }} key={d.name}>0{i + 1}</button>)}</div>
+        <section className="workout-card"><div className="hero-top"><span>DAY 0{day + 1} · {current.minutes} MIN APPROX.</span><span className="tag">WEEK 0{week}</span></div><h2>{current.name}</h2><p>{current.focus}</p>
+          <div className="session-summary"><span>{current.items.length} movements</span><span>3 sets each</span><span>{current.minutes} min</span></div>
+          {!workoutStarted ? <button className="primary wide" onClick={() => { setWorkoutStarted(true); setSessionStartedAt(Date.now()); setExpandedExercise(current.items[0]); }}>Start this workout <ArrowRight size={17} /></button> : <div className="session-live"><span className="live-dot"/> WORKOUT IN PROGRESS <button className="text-btn" onClick={() => { setWorkoutStarted(false); setExpandedExercise(null); }}>Exit session</button></div>}
+          {current.items.map((item, i) => {
+            const checked = done.includes(progressKey(week - 1, day, item));
+            const guide = exerciseGuides[item] ?? { target: '3 sets · controlled reps', coaching: 'Move with control and breathe steadily throughout the movement.', easier: 'Reduce the range or use a supported variation.' };
+            const isExpanded = expandedExercise === item;
+            return <div className={'exercise-panel ' + (checked ? 'exercise-done' : '')} key={item}>
+              <button className="exercise" onClick={() => setExpandedExercise(isExpanded ? null : item)} aria-expanded={isExpanded}><span className={'check ' + (checked ? 'checked' : '')}>{checked ? <Check size={15} /> : i + 1}</span><span>{item}<small>{guide.target}</small></span><span className="exercise-chevron">{isExpanded ? '−' : '+'}</span></button>
+              {isExpanded && <div className="exercise-detail"><p>{guide.coaching}</p><div><b>Make it easier</b><span>{guide.easier}</span></div><div className="exercise-actions"><span>{checked ? 'Movement completed' : 'Complete all 3 sets when finished'}</span><button className={checked ? 'secondary' : 'primary'} onClick={() => void toggle(item)}>{checked ? 'Undo completion' : 'Mark complete'} <Check size={15}/></button></div></div>}
+            </div>;
+          })}
+          <p className="hint">Quality comes before quantity. Rest 60–90 seconds between sets. Stop if you feel pain, dizziness or unusual discomfort.</p>
+        </section>
+        <button className="primary wide" onClick={() => { setWorkoutStarted(false); setExpandedExercise(null); setTab('progress'); }}>Finish and review progress <ArrowRight size={17} /></button>
       </>}
       {tab === 'profile' && <>
         <p className="eyebrow">YOUR ACCOUNT</p><h1>Your<br /><em>profile.</em></h1>
