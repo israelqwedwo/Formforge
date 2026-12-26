@@ -374,6 +374,27 @@ export default function App() {
   const completed = useMemo(() => new Set(done.map(key => key.split(':').slice(0,3).join(':'))).size, [done]);
   const completedWorkoutDays = useMemo(() => new Set(done.map(key => key.split(':').slice(0,2).join(':'))).size, [done]);
 
+  async function finishWorkout() {
+    if (user && supabase) {
+      try {
+        const { error } = await supabase.from('workout_sessions').update({
+          status: 'completed',
+          completed_at: new Date().toISOString(),
+          duration_seconds: sessionStartedAt ? Math.min(86400, Math.max(0, Math.floor((Date.now() - sessionStartedAt) / 1000))) : null,
+        }).eq('user_id', user.id).eq('program_slug', programSlug).eq('week_number', week).eq('day_key', `day-${day + 1}`).eq('status', 'in_progress');
+        if (error) throw error;
+        setSyncMessage('Workout finished. Your session has been saved.');
+      } catch {
+        setSyncMessage('Your workout is finished on this device, but the session could not be synced.');
+      }
+    } else {
+      setSyncMessage('Workout finished. Your progress is saved on this device.');
+    }
+    setWorkoutStarted(false);
+    setExpandedExercise(null);
+    setTab('progress');
+  }
+
   async function toggleSet(item: string, setNumber: number) {
     const key = `${progressKey(week - 1, day, item)}:${setNumber}`;
     const shouldComplete = !done.includes(key);
@@ -442,7 +463,7 @@ export default function App() {
           })}
           <p className="hint">Quality comes before quantity. Rest 60–90 seconds between sets. Stop if you feel pain, dizziness or unusual discomfort.</p>
         </section>
-        <button className="primary wide" onClick={() => { setWorkoutStarted(false); setExpandedExercise(null); setTab('progress'); }}>Finish and review progress <ArrowRight size={17} /></button>
+        <button className="primary wide" onClick={() => void finishWorkout()}>Finish workout and review <ArrowRight size={17} /></button>
       </>}
       {tab === 'profile' && <>
         <p className="eyebrow">YOUR ACCOUNT</p><h1>Your<br /><em>profile.</em></h1>
