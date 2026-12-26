@@ -241,7 +241,13 @@ function OnboardingScreen({ user, onComplete }: OnboardingProps) {
     try {
       const { error: updateError } = await supabase.auth.updateUser({ data: metadata });
       if (updateError) throw updateError;
-      await supabase.from('profiles').update({ display_name: name.trim(), fitness_goal: goal, updated_at: new Date().toISOString() }).eq('id', user.id);
+      const { error: profileError } = await supabase.from('profiles').upsert({
+        id: user.id, display_name: name.trim(), fitness_goal: goal, fitness_level: level,
+        training_days_per_week: Number(daysPerWeek), session_length_minutes: Number(sessionLength),
+        equipment_preference: equipment, onboarding_completed_at: metadata.formforge_onboarding_completed_at as string,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: 'id' });
+      if (profileError) throw profileError;
       onComplete(metadata);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'We could not save your preferences. Please try again.');
