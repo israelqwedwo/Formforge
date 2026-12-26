@@ -538,6 +538,13 @@ export default function App() {
   }
 
   const current = days[day];
+  // Preserve stable day keys while matching the weekly schedule to onboarding.
+  const scheduledDayIndexes = trainingDays <= 2 ? [0, 2]
+    : trainingDays === 3 ? [0, 2, 4]
+    : trainingDays === 4 ? [0, 1, 2, 4]
+    : [0, 1, 2, 3, 4];
+  // Shorter sessions prioritise three movements instead of rushing all four.
+  const activeItems = current.items.slice(0, sessionLengthMinutes <= 20 ? 3 : current.items.length);
   const completed = useMemo(() => new Set(done.map(key => key.split(':').slice(0,3).join(':'))).size, [done]);
   const completedWorkoutDays = useMemo(() => new Set(done.map(key => key.split(':').slice(0,2).join(':'))).size, [done]);
 
@@ -643,8 +650,8 @@ export default function App() {
           </div>
           <span className="photo-credit">Photo: Lawrence Crayton / Unsplash</span>
         </section>
-        <div className="stats"><div><strong>{completed}</strong><span>Exercises started</span></div><div><strong>05</strong><span>Training days / week</span></div><div><strong>04</strong><span>Weeks in programme</span></div></div>
-        <section className="section"><div className="section-head"><div><p className="eyebrow">THE ROUTINE</p><h2>Your week at a glance</h2></div><button className="text-btn" onClick={() => setTab('plan')}>View plan <ArrowRight size={15} /></button></div>{days.map((d, i) => <button className="day-row" key={d.name} onClick={() => { setDay(i); setTab('plan'); }}><span className="day-no">0{i + 1}</span><span className="day-copy"><b>{d.name}</b><small>{d.focus}</small></span><span className="duration">{d.minutes} min</span></button>)}</section>
+        <div className="stats"><div><strong>{completed}</strong><span>Exercises started</span></div><div><strong>{trainingDays.toString().padStart(2, '0')}</strong><span>Training days / week</span></div><div><strong>04</strong><span>Weeks in programme</span></div></div>
+        <section className="section"><div className="section-head"><div><p className="eyebrow">THE ROUTINE</p><h2>Your week at a glance</h2></div><button className="text-btn" onClick={() => setTab('plan')}>View plan <ArrowRight size={15} /></button></div>{scheduledDayIndexes.map(i => { const d = days[i]; return <button className="day-row" key={d.name} onClick={() => { setDay(i); setTab('plan'); }}><span className="day-no">0{i + 1}</span><span className="day-copy"><b>{d.name}</b><small>{d.focus}</small></span><span className="duration">{Math.min(d.minutes, sessionLengthMinutes)} min</span></button>; })}</section>
       </>}
 
       {tab === 'discover' && <>
@@ -660,18 +667,18 @@ export default function App() {
       </>}
       {tab === 'plan' && <>
         <p className="eyebrow">FOUR-WEEK TRAINING PLAN</p><h1>Build your<br /><em>foundation.</em></h1>
-        <p className="intro">Five focused sessions each week. Choose your week and training day, then open each movement for coaching cues and a suitable variation.</p>
+        <p className="intro">{trainingDays} focused sessions each week, shaped around your available time. Choose your week and training day, then open each movement for coaching cues and a suitable variation.</p>
         <div className="week-tabs" aria-label="Choose training week">{[1,2,3,4].map(value => <button key={value} className={week === value ? 'selected' : ''} onClick={() => { setWeek(value); setWorkoutStarted(false); setExpandedExercise(null); }}>WEEK 0{value}</button>)}</div>
         <div className="week-focus"><span className="eyebrow">WEEK 0{week} FOCUS</span><strong>{['Learn the movements','Build consistency','Increase your work','Own your technique'][week-1]}</strong><p>{['Move slowly and learn each pattern. Stop each set with energy left.','Repeat the movements with steadier form and consistent effort.','Add a few reps where your technique stays strong.','Consolidate your progress without sacrificing control.'][week-1]}</p></div>
-        <div className="day-tabs">{days.map((d, i) => <button className={day === i ? 'selected' : ''} onClick={() => { setDay(i); setWorkoutStarted(false); setExpandedExercise(null); }} key={d.name}>0{i + 1}</button>)}</div>
+        <div className="day-tabs">{scheduledDayIndexes.map(i => <button className={day === i ? 'selected' : ''} onClick={() => { setDay(i); setWorkoutStarted(false); setExpandedExercise(null); }} key={days[i].name}>0{i + 1}</button>)}</div>
         <section className="workout-card"><div className="hero-top"><span>DAY 0{day + 1} · {current.minutes} MIN APPROX.</span><span className="tag">WEEK 0{week}</span></div><h2>{current.name}</h2><p>{current.focus}</p>
-          <div className="session-summary"><span>{current.items.length} movements</span><span>3 sets each</span><span>{current.minutes} min</span></div>
-          <div className="session-progress"><div className="session-progress-copy"><span>SESSION PROGRESS</span><strong>{current.items.reduce((total, item) => total + [1,2,3].filter(setNumber => done.includes(`${progressKey(week - 1, day, item)}:${setNumber}`)).length, 0)} / {current.items.length * 3} sets</strong></div><div className="progress-track"><span style={{ width: `${Math.round((current.items.reduce((total, item) => total + [1,2,3].filter(setNumber => done.includes(`${progressKey(week - 1, day, item)}:${setNumber}`)).length, 0) / (current.items.length * 3)) * 100)}%` }} /></div></div>
-          {!workoutStarted ? <button className="primary wide" onClick={() => { setWorkoutStarted(true); setSessionStartedAt(Date.now()); setExpandedExercise(current.items[0]); }}>Start this workout <ArrowRight size={17} /></button> : <div className="session-live"><span className="live-dot"/> WORKOUT IN PROGRESS <span className="session-elapsed" aria-live="off">{String(Math.floor(sessionElapsedSeconds / 60)).padStart(2, '0')}:{String(sessionElapsedSeconds % 60).padStart(2, '0')} ELAPSED</span> <button className="text-btn" onClick={() => { setWorkoutStarted(false); setExpandedExercise(null); }}>Exit session</button></div>}
+          <div className="session-summary"><span>{activeItems.length} movements</span><span>3 sets each</span><span>{current.minutes} min</span></div>
+          <div className="session-progress"><div className="session-progress-copy"><span>SESSION PROGRESS</span><strong>{activeItems.reduce((total, item) => total + [1,2,3].filter(setNumber => done.includes(`${progressKey(week - 1, day, item)}:${setNumber}`)).length, 0)} / {activeItems.length * 3} sets</strong></div><div className="progress-track"><span style={{ width: `${Math.round((activeItems.reduce((total, item) => total + [1,2,3].filter(setNumber => done.includes(`${progressKey(week - 1, day, item)}:${setNumber}`)).length, 0) / (activeItems.length * 3)) * 100)}%` }} /></div></div>
+          {!workoutStarted ? <button className="primary wide" onClick={() => { setWorkoutStarted(true); setSessionStartedAt(Date.now()); setExpandedExercise(activeItems[0]); }}>Start this workout <ArrowRight size={17} /></button> : <div className="session-live"><span className="live-dot"/> WORKOUT IN PROGRESS <span className="session-elapsed" aria-live="off">{String(Math.floor(sessionElapsedSeconds / 60)).padStart(2, '0')}:{String(sessionElapsedSeconds % 60).padStart(2, '0')} ELAPSED</span> <button className="text-btn" onClick={() => { setWorkoutStarted(false); setExpandedExercise(null); }}>Exit session</button></div>}
           {restSeconds > 0 && <div className="rest-timer"><div><span className="eyebrow">RECOVERY TIME</span><strong>{String(Math.floor(restSeconds / 60)).padStart(2, '0')}:{String(restSeconds % 60).padStart(2, '0')}</strong></div><div><button className="secondary" onClick={() => { setRestSeconds(60); setRestRunning(true); }}>+60 sec</button><button className="text-btn" onClick={() => { setRestSeconds(0); setRestRunning(false); }}>Skip rest</button></div></div>}
           {trainingMessage && <p className="auth-error" role="alert">{trainingMessage}</p>}
            {workoutStarted && <section className="routine-panel"><div className="routine-heading"><div><span className="eyebrow">BEFORE YOU TRAIN</span><h3>Warm up</h3></div><span>{warmupSteps.filter((_, i) => routineChecks[`${week}:${day}:warmup:${i}`]).length}/{warmupSteps.length}</span></div><p>Take a few minutes to prepare your joints and raise your heart rate gently.</p>{warmupSteps.map((step, i) => { const key = `${week}:${day}:warmup:${i}`; return <button type="button" className={`routine-step ${routineChecks[key] ? 'routine-step-done' : ''}`} key={step.title} onClick={() => toggleRoutineStep('warmup', i)}><span className="routine-check">{routineChecks[key] ? '✓' : i + 1}</span><span className="routine-copy"><b>{step.title}</b><small>{step.detail}</small></span><span className="routine-duration">{step.duration}</span></button>; })}</section>}
-          {current.items.map((item, i) => {
+          {activeItems.map((item, i) => {
             const checked = [1,2,3].every(setNumber => done.includes(`${progressKey(week - 1, day, item)}:${setNumber}`));
             const baseGuide = exerciseGuides[item] ?? { target: '3 sets · controlled reps', coaching: 'Move with control and breathe steadily throughout the movement.', easier: 'Reduce the range or use a supported variation.' };
             const guide = { ...baseGuide, target: `3 sets · ${weeklyPrescription(baseGuide.target.replace(/^3 sets · /, ''), week)}`, coaching: week === 4 ? `${baseGuide.coaching} This week, use a slower lowering phase and finish every rep with control.` : baseGuide.coaching };
@@ -683,8 +690,8 @@ export default function App() {
           })}
           <p className="hint">Quality comes before quantity. Rest 60–90 seconds between sets. Stop if you feel pain, dizziness or unusual discomfort.</p>
         </section>
-        <button className="primary wide" disabled={!workoutStarted || current.items.some(item => ![1,2,3].every(setNumber => done.includes(`${progressKey(week - 1, day, item)}:${setNumber}`)))} onClick={() => void finishWorkout()}>Finish workout and review <ArrowRight size={17} /></button>
-         {!current.items.every(item => [1,2,3].every(setNumber => done.includes(`${progressKey(week - 1, day, item)}:${setNumber}`))) && <p className="finish-hint">Complete all 3 sets for each movement to finish and save this session.</p>}
+        <button className="primary wide" disabled={!workoutStarted || activeItems.some(item => ![1,2,3].every(setNumber => done.includes(`${progressKey(week - 1, day, item)}:${setNumber}`)))} onClick={() => void finishWorkout()}>Finish workout and review <ArrowRight size={17} /></button>
+         {!activeItems.every(item => [1,2,3].every(setNumber => done.includes(`${progressKey(week - 1, day, item)}:${setNumber}`))) && <p className="finish-hint">Complete all 3 sets for each movement to finish and save this session.</p>}
       </>}
       {tab === 'profile' && <>
         <p className="eyebrow">YOUR ACCOUNT</p><h1>Your<br /><em>profile.</em></h1>
