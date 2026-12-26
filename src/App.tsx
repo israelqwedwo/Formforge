@@ -47,6 +47,20 @@ const exerciseGuides: Record<string, { target: string; coaching: string; easier:
 };
 
 
+
+const warmupSteps = [
+  { title: 'March in place', detail: 'Walk briskly on the spot and let your arms swing.', duration: '60 sec' },
+  { title: 'Arm circles', detail: 'Make small circles, then gradually widen them. Reverse direction halfway.', duration: '30 sec' },
+  { title: 'Hip hinges', detail: 'Soften your knees and push your hips back, keeping your spine neutral.', duration: '10 reps' },
+  { title: 'Easy bodyweight squats', detail: 'Use a comfortable range and a steady pace to prepare your legs.', duration: '10 reps' },
+];
+const cooldownSteps = [
+  { title: 'Easy walk and breathing', detail: 'Walk slowly until your breathing begins to settle.', duration: '60 sec' },
+  { title: 'Chest stretch', detail: 'Use a doorway or wall for a gentle chest stretch. Switch sides.', duration: '30 sec each' },
+  { title: 'Hip flexor stretch', detail: 'Use a comfortable half-kneeling position and keep your ribs stacked over your hips.', duration: '30 sec each' },
+  { title: 'Hamstring stretch', detail: 'Hinge gently at the hips; do not bounce or force the range.', duration: '30 sec each' },
+];
+
 async function compressProfilePhoto(file: File): Promise<File> {
   const objectUrl = URL.createObjectURL(file);
   try {
@@ -195,6 +209,9 @@ export default function App() {
   const [syncMessage, setSyncMessage] = useState('');
   const [workoutHistory, setWorkoutHistory] = useState<Array<{ id: string; week_number: number; day_key: string; completed_at: string | null; duration_seconds: number | null }>>([]);
   const [trainingMessage, setTrainingMessage] = useState('');
+  const [routineChecks, setRoutineChecks] = useState<Record<string, boolean>>(() => {
+    try { return JSON.parse(localStorage.getItem('formforge-routine-checks-v1') || '{}'); } catch { return {}; }
+  });
 
   useEffect(() => {
     if (!restRunning || restSeconds <= 0) {
@@ -405,6 +422,15 @@ export default function App() {
   const completed = useMemo(() => new Set(done.map(key => key.split(':').slice(0,3).join(':'))).size, [done]);
   const completedWorkoutDays = useMemo(() => new Set(done.map(key => key.split(':').slice(0,2).join(':'))).size, [done]);
 
+  function toggleRoutineStep(kind: 'warmup' | 'cooldown', index: number) {
+    const key = `${week}:${day}:${kind}:${index}`;
+    setRoutineChecks(current => {
+      const next = { ...current, [key]: !current[key] };
+      localStorage.setItem('formforge-routine-checks-v1', JSON.stringify(next));
+      return next;
+    });
+  }
+
   async function finishWorkout() {
     if (user && supabase) {
       try {
@@ -490,9 +516,11 @@ export default function App() {
         <div className="day-tabs">{days.map((d, i) => <button className={day === i ? 'selected' : ''} onClick={() => { setDay(i); setWorkoutStarted(false); setExpandedExercise(null); }} key={d.name}>0{i + 1}</button>)}</div>
         <section className="workout-card"><div className="hero-top"><span>DAY 0{day + 1} · {current.minutes} MIN APPROX.</span><span className="tag">WEEK 0{week}</span></div><h2>{current.name}</h2><p>{current.focus}</p>
           <div className="session-summary"><span>{current.items.length} movements</span><span>3 sets each</span><span>{current.minutes} min</span></div>
+          <div className="session-progress"><div className="session-progress-copy"><span>SESSION PROGRESS</span><strong>{current.items.reduce((total, item) => total + [1,2,3].filter(setNumber => done.includes(`${progressKey(week - 1, day, item)}:${setNumber}`)).length, 0)} / {current.items.length * 3} sets</strong></div><div className="progress-track"><span style={{ width: `${Math.round((current.items.reduce((total, item) => total + [1,2,3].filter(setNumber => done.includes(`${progressKey(week - 1, day, item)}:${setNumber}`)).length, 0) / (current.items.length * 3)) * 100)}%` }} /></div></div>
           {!workoutStarted ? <button className="primary wide" onClick={() => { setWorkoutStarted(true); setSessionStartedAt(Date.now()); setExpandedExercise(current.items[0]); }}>Start this workout <ArrowRight size={17} /></button> : <div className="session-live"><span className="live-dot"/> WORKOUT IN PROGRESS <button className="text-btn" onClick={() => { setWorkoutStarted(false); setExpandedExercise(null); }}>Exit session</button></div>}
           {restSeconds > 0 && <div className="rest-timer"><div><span className="eyebrow">RECOVERY TIME</span><strong>{String(Math.floor(restSeconds / 60)).padStart(2, '0')}:{String(restSeconds % 60).padStart(2, '0')}</strong></div><div><button className="secondary" onClick={() => { setRestSeconds(60); setRestRunning(true); }}>+60 sec</button><button className="text-btn" onClick={() => { setRestSeconds(0); setRestRunning(false); }}>Skip rest</button></div></div>}
           {trainingMessage && <p className="auth-error" role="alert">{trainingMessage}</p>}
+           {workoutStarted && <section className="routine-panel"><div className="routine-heading"><div><span className="eyebrow">BEFORE YOU TRAIN</span><h3>Warm up</h3></div><span>{warmupSteps.filter((_, i) => routineChecks[`${week}:${day}:warmup:${i}`]).length}/{warmupSteps.length}</span></div><p>Take a few minutes to prepare your joints and raise your heart rate gently.</p>{warmupSteps.map((step, i) => { const key = `${week}:${day}:warmup:${i}`; return <button type="button" className={`routine-step ${routineChecks[key] ? 'routine-step-done' : ''}`} key={step.title} onClick={() => toggleRoutineStep('warmup', i)}><span className="routine-check">{routineChecks[key] ? '✓' : i + 1}</span><span className="routine-copy"><b>{step.title}</b><small>{step.detail}</small></span><span className="routine-duration">{step.duration}</span></button>; })}</section>}
           {current.items.map((item, i) => {
             const checked = [1,2,3].every(setNumber => done.includes(`${progressKey(week - 1, day, item)}:${setNumber}`));
             const baseGuide = exerciseGuides[item] ?? { target: '3 sets · controlled reps', coaching: 'Move with control and breathe steadily throughout the movement.', easier: 'Reduce the range or use a supported variation.' };
@@ -505,7 +533,8 @@ export default function App() {
           })}
           <p className="hint">Quality comes before quantity. Rest 60–90 seconds between sets. Stop if you feel pain, dizziness or unusual discomfort.</p>
         </section>
-        <button className="primary wide" onClick={() => void finishWorkout()}>Finish workout and review <ArrowRight size={17} /></button>
+        <button className="primary wide" disabled={!workoutStarted || current.items.some(item => ![1,2,3].every(setNumber => done.includes(`${progressKey(week - 1, day, item)}:${setNumber}`)))} onClick={() => void finishWorkout()}>Finish workout and review <ArrowRight size={17} /></button>
+         {!current.items.every(item => [1,2,3].every(setNumber => done.includes(`${progressKey(week - 1, day, item)}:${setNumber}`))) && <p className="finish-hint">Complete all 3 sets for each movement to finish and save this session.</p>}
       </>}
       {tab === 'profile' && <>
         <p className="eyebrow">YOUR ACCOUNT</p><h1>Your<br /><em>profile.</em></h1>
