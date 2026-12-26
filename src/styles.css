@@ -366,3 +366,7 @@ nav button.active svg{filter:drop-shadow(0 0 7px #c7f36b55)}
 
 /* Dataset attribution */
 .app-credits{padding:0 24px 112px;text-align:center;color:#879489;font:10px 'DM Mono';letter-spacing:.2px}.app-credits a{color:var(--lime);text-decoration:underline;text-underline-offset:3px}
+
+
+/* Live workout elapsed time */
+.session-elapsed{font:10px 'DM Mono';color:var(--lime);font-variant-numeric:tabular-nums;white-space:nowrap}
