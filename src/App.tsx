@@ -15,10 +15,13 @@ const days = [
 const exerciseVisuals: Record<string, { start?: string; peak?: string; main?: string }> = {
   'Push-ups': { start: 'push-up-start.webp', peak: 'push-up-peak.webp' },
   'Pike push-ups': { start: 'pike-push-ups-start.webp', peak: 'pike-push-ups-peak.webp' },
+  'Close-grip push-ups': { start: 'close-grip-push-ups-start.webp', peak: 'close-grip-push-ups-peak.webp' },
+  'Diamond push-ups': { start: 'diamond-push-ups-start.webp', peak: 'diamond-push-ups-peak.webp' },
   'Forearm plank': { main: 'plank-main.webp' },
   'Superman hold': { start: 'superman-start.webp', peak: 'superman-peak.webp' },
   'Bird dog': { start: 'bird-dog-start.webp', peak: 'bird-dog-peak.webp' },
   'Bodyweight squats': { start: 'bodyweight-squat-start.webp', peak: 'bodyweight-squat-peak.webp' },
+  'Reverse lunges': { start: 'bodyweight-reverse-lunge-start.webp', peak: 'bodyweight-reverse-lunge-peak.webp' },
   'Glute bridges': { start: 'glute-bridge-start.webp', peak: 'glute-bridge-peak.webp' },
   'Dead bug': { start: 'dead-bug-start.webp', peak: 'dead-bug-peak.webp' },
   'Mountain climbers': { start: 'mountain-climbers-start.webp', peak: 'mountain-climbers-peak.webp' },
