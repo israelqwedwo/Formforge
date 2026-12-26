@@ -208,3 +208,34 @@ nav button{padding:8px 10px;min-width:62px}
   .routine-step { gap: 9px; }
   .routine-copy small { font-size: 11px; }
 }
+
+
+/* Exercise library coaching cards */
+.technique-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 9px;
+  margin-top: 12px;
+}
+.technique-grid > div {
+  display: grid;
+  gap: 5px;
+  padding: 11px 12px;
+  border: 1px solid #344338;
+  border-radius: 11px;
+  background: #172019;
+}
+.exercise-detail .technique-grid b {
+  color: var(--lime);
+  font: 9px 'DM Mono', monospace;
+  letter-spacing: .1em;
+}
+.exercise-detail .technique-grid span {
+  color: #b5c0b5;
+  font-size: 11px;
+  line-height: 1.6;
+}
+@media (min-width: 620px) {
+  .technique-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .technique-grid > div:last-child { grid-column: 1 / -1; }
+}
