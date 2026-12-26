@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { User } from '@supabase/supabase-js';
-import { Activity, ArrowRight, Camera, Check, Dumbbell, Flame, Home, LockKeyhole, LogOut, Ruler, Scale, Target, TrendingUp, UserRound } from 'lucide-react';
+import { Activity, ArrowRight, Camera, Check, Dumbbell, Eye, EyeOff, Flame, Home, LockKeyhole, LogOut, Ruler, Scale, Target, TrendingUp, UserRound } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 
 const days = [
@@ -140,6 +140,11 @@ export default function App() {
   const [avatarPath, setAvatarPath] = useState('');
   const [avatarUrl, setAvatarUrl] = useState('');
   const [avatarBusy, setAvatarBusy] = useState(false);
+  const [selectedAvatar, setSelectedAvatar] = useState<File | null>(null);
+  const [avatarPreviewUrl, setAvatarPreviewUrl] = useState('');
+  const [profileSnapshot, setProfileSnapshot] = useState<{ name: string; goal: string; height: string; weight: string } | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showPasswordConfirm, setShowPasswordConfirm] = useState(false);
   const [password, setPassword] = useState('');
   const [passwordConfirm, setPasswordConfirm] = useState('');
   const [passwordBusy, setPasswordBusy] = useState(false);
@@ -219,6 +224,13 @@ export default function App() {
   }, [user]);
 
   useEffect(() => {
+    if (!selectedAvatar) { setAvatarPreviewUrl(''); return; }
+    const preview = URL.createObjectURL(selectedAvatar);
+    setAvatarPreviewUrl(preview);
+    return () => URL.revokeObjectURL(preview);
+  }, [selectedAvatar]);
+
+  useEffect(() => {
     if (!supabase || !user) {
       setProfileName('');
       return;
@@ -239,6 +251,7 @@ export default function App() {
         setFitnessGoal(data?.fitness_goal ?? 'improve_fitness');
         setHeightCm(data?.height_cm == null ? '' : String(data.height_cm));
         setWeightKg(data?.weight_kg == null ? '' : String(data.weight_kg));
+        setProfileSnapshot({ name: data?.display_name ?? String(user!.user_metadata?.display_name ?? ''), goal: data?.fitness_goal ?? 'improve_fitness', height: data?.height_cm == null ? '' : String(data.height_cm), weight: data?.weight_kg == null ? '' : String(data.weight_kg) });
         setAvatarPath(data?.avatar_path ?? '');
         if (data?.avatar_path) {
           const { data: publicData } = supabase!.storage.from('formforge-avatars').getPublicUrl(data.avatar_path);
@@ -255,29 +268,21 @@ export default function App() {
     event.preventDefault();
     if (!supabase || !user) return;
     const cleanName = profileName.trim();
-    if (!cleanName) {
-      setProfileError('Please enter your name.');
-      return;
-    }
-    setProfileSaving(true);
-    setProfileError('');
-    setProfileMessage('');
-    const { error } = await supabase
-      .from('profiles')
-      .update({
-        display_name: cleanName,
-        fitness_goal: fitnessGoal || null,
-        height_cm: heightCm.trim() ? Number(heightCm) : null,
-        weight_kg: weightKg.trim() ? Number(weightKg) : null,
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', user.id);
-    setProfileSaving(false);
-    if (error) setProfileError('Your changes could not be saved. Please try again.');
-    else {
+    const height = heightCm.trim() ? Number(heightCm) : null;
+    const weight = weightKg.trim() ? Number(weightKg) : null;
+    if (!cleanName) { setProfileError('Please enter your name.'); return; }
+    if (height !== null && (!Number.isFinite(height) || height < 80 || height > 250)) { setProfileError('Enter a height between 80 and 250 cm.'); return; }
+    if (weight !== null && (!Number.isFinite(weight) || weight < 20 || weight > 350)) { setProfileError('Enter a weight between 20 and 350 kg.'); return; }
+    setProfileSaving(true); setProfileError(''); setProfileMessage('');
+    try {
+      const { error } = await supabase.from('profiles').update({ display_name: cleanName, fitness_goal: fitnessGoal || null, height_cm: height, weight_kg: weight, updated_at: new Date().toISOString() }).eq('id', user.id);
+      if (error) throw error;
       setProfileName(cleanName);
+      setProfileSnapshot({ name: cleanName, goal: fitnessGoal, height: height == null ? '' : String(height), weight: weight == null ? '' : String(weight) });
       setProfileMessage('Your profile has been updated.');
-    }
+    } catch {
+      setProfileError('Your changes could not be saved. Check your connection and try again. Your edits are still here.');
+    } finally { setProfileSaving(false); }
   }
 
   async function uploadAvatar(file?: File) {
@@ -310,6 +315,7 @@ export default function App() {
           setAvatarPath(path);
           const { data } = supabase.storage.from('formforge-avatars').getPublicUrl(path);
           setAvatarUrl(data.publicUrl);
+          setSelectedAvatar(null);
           setProfileMessage('Your profile photo has been updated.');
         }
       }
@@ -429,11 +435,12 @@ export default function App() {
       {tab === 'profile' && <>
         <p className="eyebrow">YOUR ACCOUNT</p><h1>Your<br /><em>profile.</em></h1>
         <section className="profile-card profile-hero">
-          <div className="profile-avatar profile-photo">{avatarUrl ? <img src={avatarUrl} alt="Your profile" /> : <UserRound size={25} />}</div>
+          <div className="profile-avatar profile-photo">{avatarPreviewUrl ? <img src={avatarPreviewUrl} alt="Selected profile preview" /> : avatarUrl ? <img src={avatarUrl} alt="Your profile" /> : <UserRound size={25} />}</div>
           <div className="profile-identity"><h2>{profileName || 'Your profile'}</h2><p>FormForge member</p></div>
-          <label className="avatar-upload" title="Upload profile photo"><Camera size={17} /><input type="file" accept="image/jpeg,image/png,image/webp" disabled={avatarBusy} onChange={e => { void uploadAvatar(e.target.files?.[0]); e.currentTarget.value = ''; }} /></label>
+          <label className="avatar-upload" title="Choose a profile photo"><Camera size={17} /><input type="file" accept="image/jpeg,image/png,image/webp" disabled={avatarBusy} onChange={e => { const file = e.target.files?.[0]; if (file) { if (!['image/jpeg','image/png','image/webp'].includes(file.type)) setProfileError('Choose a JPG, PNG or WebP image.'); else if (file.size > 5 * 1024 * 1024) setProfileError('Your photo must be 5 MB or smaller.'); else { setProfileError(''); setSelectedAvatar(file); } } e.currentTarget.value = ''; }} /></label>
         </section>
-        {avatarBusy && <p className="sync-status">Uploading your photo…</p>}
+        {selectedAvatar && <div className="avatar-preview-actions"><span>Preview your new photo before uploading.</span><div><button type="button" className="secondary" disabled={avatarBusy} onClick={() => setSelectedAvatar(null)}>Cancel</button><button type="button" className="primary" disabled={avatarBusy} onClick={() => void uploadAvatar(selectedAvatar)}>{avatarBusy ? 'Uploading…' : 'Upload photo'}</button></div></div>}
+        {avatarBusy && <p className="sync-status">Optimising and uploading your photo…</p>}
         <section className="section profile-section">
           <div className="section-head"><div><p className="eyebrow">PERSONAL DETAILS</p><h2>About you</h2></div></div>
           {profileLoading ? <p className="sync-status">Loading your profile…</p> : <form className="profile-form" onSubmit={saveProfile}>
@@ -447,7 +454,8 @@ export default function App() {
             <p className="field-note">Height and weight are optional. Add them only if you're comfortable sharing them.</p>
             {profileError && <p className="auth-error" role="alert">{profileError}</p>}
             {profileMessage && <p className="auth-message" role="status">{profileMessage}</p>}
-            <button className="primary wide" disabled={profileSaving || !profileName.trim()}>{profileSaving ? 'Saving…' : 'Save profile'} <Check size={17} /></button>
+            {profileSnapshot && (profileSnapshot.name !== profileName.trim() || profileSnapshot.goal !== fitnessGoal || profileSnapshot.height !== heightCm || profileSnapshot.weight !== weightKg) && <p className="field-note">You have unsaved changes.</p>}
+            <button className="primary wide" disabled={profileSaving || !profileName.trim() || !profileSnapshot || (profileSnapshot.name === profileName.trim() && profileSnapshot.goal === fitnessGoal && profileSnapshot.height === heightCm && profileSnapshot.weight === weightKg)}>{profileSaving ? 'Saving…' : 'Save profile'} <Check size={17} /></button>
           </form>}
         </section>
         <section className="section profile-section">
@@ -458,8 +466,9 @@ export default function App() {
         <section className="section profile-section">
           <div className="section-head"><div><p className="eyebrow">ACCOUNT SECURITY</p><h2>Change password</h2></div><LockKeyhole size={19} /></div>
           <form className="profile-form" onSubmit={changePassword}>
-            <label>New password<input type="password" autoComplete="new-password" minLength={8} value={password} onChange={e => setPassword(e.target.value)} placeholder="At least 8 characters" required /></label>
-            <label>Confirm new password<input type="password" autoComplete="new-password" minLength={8} value={passwordConfirm} onChange={e => setPasswordConfirm(e.target.value)} placeholder="Enter it again" required /></label>
+            <label>New password<span className="password-field"><input type={showPassword ? 'text' : 'password'} autoComplete="new-password" minLength={8} value={password} onChange={e => setPassword(e.target.value)} placeholder="At least 8 characters" required /><button type="button" aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword(value => !value)}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button></span></label>
+            <label>Confirm new password<span className="password-field"><input type={showPasswordConfirm ? 'text' : 'password'} autoComplete="new-password" minLength={8} value={passwordConfirm} onChange={e => setPasswordConfirm(e.target.value)} placeholder="Enter it again" required /><button type="button" aria-label={showPasswordConfirm ? 'Hide password' : 'Show password'} onClick={() => setShowPasswordConfirm(value => !value)}>{showPasswordConfirm ? <EyeOff size={17} /> : <Eye size={17} />}</button></span></label>
+            <p className="field-note">Use at least 8 characters. Avoid reusing a password from another service.</p>
             {securityError && <p className="auth-error" role="alert">{securityError}</p>}
             {securityMessage && <p className="auth-message" role="status">{securityMessage}</p>}
             <button className="secondary wide" disabled={passwordBusy || !password || !passwordConfirm}>{passwordBusy ? 'Updating…' : 'Update password'}</button>
