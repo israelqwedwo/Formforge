@@ -1,29 +1,251 @@
-import { useMemo, useState } from 'react';
-import { Activity, ArrowRight, Check, Dumbbell, Flame, Home, Timer, TrendingUp } from 'lucide-react';
+import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { User } from '@supabase/supabase-js';
+import { Activity, ArrowRight, Check, Dumbbell, Flame, Home, LogOut, TrendingUp } from 'lucide-react';
+import { isSupabaseConfigured, supabase } from './lib/supabase';
 
 const days = [
-  {name:'Upper body strength',focus:'Chest · Triceps',minutes:30,items:['Push-ups','Pike push-ups','Close-grip push-ups','Forearm plank']},
-  {name:'Back & biceps',focus:'Upper back · Arms',minutes:25,items:['Prone swimmers','Superman hold','Reverse snow angels','Bird dog']},
-  {name:'Legs & core',focus:'Quads · Glutes · Abs',minutes:30,items:['Bodyweight squats','Reverse lunges','Glute bridges','Dead bug']},
-  {name:'Shoulders & arms',focus:'Delts · Triceps · Core',minutes:25,items:['Pike push-ups','Diamond push-ups','Plank shoulder taps','Arm circles']},
-  {name:'Full body conditioning',focus:'Total body',minutes:30,items:['Tempo squats','Push-ups','Mountain climbers','Glute bridges']}
+  { name: 'Upper body strength', focus: 'Chest · Triceps', minutes: 30, items: ['Push-ups', 'Pike push-ups', 'Close-grip push-ups', 'Forearm plank'] },
+  { name: 'Back & biceps', focus: 'Upper back · Arms', minutes: 25, items: ['Prone swimmers', 'Superman hold', 'Reverse snow angels', 'Bird dog'] },
+  { name: 'Legs & core', focus: 'Quads · Glutes · Abs', minutes: 30, items: ['Bodyweight squats', 'Reverse lunges', 'Glute bridges', 'Dead bug'] },
+  { name: 'Shoulders & arms', focus: 'Delts · Triceps · Core', minutes: 25, items: ['Pike push-ups', 'Diamond push-ups', 'Plank shoulder taps', 'Arm circles'] },
+  { name: 'Full body conditioning', focus: 'Total body', minutes: 30, items: ['Tempo squats', 'Push-ups', 'Mountain climbers', 'Glute bridges'] },
 ];
-const key='formforge-completed-v1';
-export default function App(){
- const [tab,setTab]=useState<'home'|'plan'|'progress'>('home');
- const [day,setDay]=useState(0);
- const [done,setDone]=useState<string[]>(()=>{try{return JSON.parse(localStorage.getItem(key)||'[]')}catch{return[]}});
- const [session,setSession]=useState(false);
- const current=days[day];
- const completed=useMemo(()=>done.length,[done]);
- function toggle(item:string){setDone(old=>{const next=old.includes(item)?old.filter(x=>x!==item):[...old,item];localStorage.setItem(key,JSON.stringify(next));return next})}
- return <div className="shell">
-  <header><div className="brand"><span className="brand-mark"><Activity size={19}/></span><span>FORMFORGE</span></div><button className="avatar" onClick={()=>setTab('progress')}>A</button></header>
-  <main>
-   {tab==='home'&&<><p className="eyebrow">YOUR TRAINING, BUILT WITH INTENT</p><h1>Small steps.<br/><em>Stronger you.</em></h1><p className="intro">A practical four-week bodyweight programme. Build consistency, move with control, and track every session.</p><section className="hero"><div className="hero-top"><span>YOUR NEXT SESSION</span><span className="tag">WEEK 01</span></div><h2>{days[0].name}</h2><p>{days[0].focus} · 30 minutes</p><button className="primary" onClick={()=>{setDay(0);setSession(true);setTab('plan')}}>Start workout <ArrowRight size={17}/></button></section><div className="stats"><div><strong>{completed}</strong><span>Exercises checked</span></div><div><strong>05</strong><span>Training days / week</span></div><div><strong>04</strong><span>Weeks in programme</span></div></div><section className="section"><div className="section-head"><div><p className="eyebrow">THE ROUTINE</p><h2>Your week at a glance</h2></div><button className="text-btn" onClick={()=>setTab('plan')}>View plan <ArrowRight size={15}/></button></div>{days.map((d,i)=><button className="day-row" key={d.name} onClick={()=>{setDay(i);setTab('plan')}}><span className="day-no">0{i+1}</span><span className="day-copy"><b>{d.name}</b><small>{d.focus}</small></span><span className="duration">{d.minutes} min</span></button>)}</section></>}
-   {tab==='plan'&&<><p className="eyebrow">FOUR-WEEK PROGRAMME</p><h1>Train with<br/><em>purpose.</em></h1><div className="day-tabs">{days.map((d,i)=><button className={day===i?'selected':''} onClick={()=>setDay(i)} key={d.name}>0{i+1}</button>)}</div><section className="workout-card"><div className="hero-top"><span>DAY 0{day+1} · 30 MIN APPROX.</span><span className="tag">FOUNDATION</span></div><h2>{current.name}</h2><p>{current.focus}</p>{current.items.map((item,i)=><button className="exercise" key={item} onClick={()=>toggle(item)}><span className={'check '+(done.includes(item)?'checked':'')}>{done.includes(item)?<Check size={15}/>:i+1}</span><span>{item}<small>{i===3?'Controlled hold':'3 sets · quality reps'}</small></span></button>)}<p className="hint">Choose a variation that lets you maintain good form. Rest as needed and stop if you feel pain, dizziness, or unusual discomfort.</p></section><button className="primary wide" onClick={()=>setTab('progress')}>Review progress <ArrowRight size={17}/></button></>}
-   {tab==='progress'&&<><p className="eyebrow">CONSISTENCY BUILDS STRENGTH</p><h1>Your work,<br/><em>measured.</em></h1><section className="hero"><span className="eyebrow">EXERCISES CHECKED</span><div className="big-number">{completed}</div><p>Exercise checkmarks saved on this device.</p></section><section className="section"><h2>Training principles</h2><div className="principle"><Flame/><span><b>Start manageable</b><small>Build a repeatable habit before adding volume.</small></span></div><div className="principle"><Dumbbell/><span><b>Prioritise form</b><small>Use easier variations whenever technique slips.</small></span></div><div className="principle"><TrendingUp/><span><b>Progress gradually</b><small>Add reps or difficulty only when ready.</small></span></div></section></>}
-  </main>
-  <nav><button className={tab==='home'?'active':''} onClick={()=>setTab('home')}><Home/><span>Home</span></button><button className={tab==='plan'?'active':''} onClick={()=>setTab('plan')}><Dumbbell/><span>Programme</span></button><button className={tab==='progress'?'active':''} onClick={()=>setTab('progress')}><TrendingUp/><span>Progress</span></button></nav>
- </div>
+
+const localKey = 'formforge-completed-v2';
+const programSlug = 'formforge-four-week-bodyweight';
+const exerciseKey = (name: string) => name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const progressKey = (dayIndex: number, name: string) => `${dayIndex}:${exerciseKey(name)}`;
+
+function AuthScreen() {
+  const [mode, setMode] = useState<'signin' | 'signup'>('signup');
+  const [displayName, setDisplayName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (!supabase) return;
+    setBusy(true);
+    setMessage('');
+    setError('');
+    try {
+      if (mode === 'signup') {
+        const { data, error: signUpError } = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          options: { data: { display_name: displayName.trim() } },
+        });
+        if (signUpError) throw signUpError;
+        if (!data.session) {
+          setMessage('Your account is created. Check your email for the confirmation link, then return here to sign in.');
+        } else {
+          setMessage('Account created. Your training space is ready.');
+        }
+      } else {
+        const { error: signInError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        if (signInError) throw signInError;
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <div className="auth-wrap">
+    <div className="auth-brand"><span className="brand-mark"><Activity size={19} /></span><span>FORMFORGE</span></div>
+    <section className="auth-card">
+      <p className="eyebrow">YOUR TRAINING STARTS HERE</p>
+      <h1>{mode === 'signup' ? <>Build your<br /><em>stronger self.</em></> : <>Welcome<br /><em>back.</em></>}</h1>
+      <p className="auth-intro">Create an account to keep your workouts and progress safe across your devices.</p>
+      <form onSubmit={submit}>
+        {mode === 'signup' && <label>Your name<input autoComplete="name" value={displayName} onChange={e => setDisplayName(e.target.value)} placeholder="How should we call you?" maxLength={80} /></label>}
+        <label>Email address<input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" required /></label>
+        <label>Password<input type="password" autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} value={password} onChange={e => setPassword(e.target.value)} placeholder="At least 8 characters" minLength={8} required /></label>
+        {error && <p className="auth-error" role="alert">{error}</p>}
+        {message && <p className="auth-message" role="status">{message}</p>}
+        <button className="primary wide" disabled={busy}>{busy ? 'Please wait…' : mode === 'signup' ? 'Create account' : 'Sign in'} <ArrowRight size={17} /></button>
+      </form>
+      <p className="auth-switch">{mode === 'signup' ? 'Already have an account?' : 'New to FormForge?'} <button onClick={() => { setMode(mode === 'signup' ? 'signin' : 'signup'); setError(''); setMessage(''); }}>{mode === 'signup' ? 'Sign in' : 'Create an account'}</button></p>
+    </section>
+    <p className="auth-foot">Your workout history belongs to you. Only your signed-in account can access it.</p>
+  </div>;
+}
+
+export default function App() {
+  const [tab, setTab] = useState<'home' | 'plan' | 'progress'>('home');
+  const [day, setDay] = useState(0);
+  const [user, setUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState(!isSupabaseConfigured);
+  const [done, setDone] = useState<string[]>(() => {
+    try { return JSON.parse(localStorage.getItem(localKey) || '[]'); } catch { return []; }
+  });
+  const [syncMessage, setSyncMessage] = useState('');
+
+  useEffect(() => {
+    if (!supabase) return;
+    let active = true;
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!active) return;
+      if (error) setSyncMessage(error.message);
+      setUser(data.session?.user ?? null);
+      setAuthReady(true);
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+      setAuthReady(true);
+      setSyncMessage('');
+    });
+    return () => { active = false; subscription.unsubscribe(); };
+  }, []);
+
+  useEffect(() => {
+    if (!supabase || !user) {
+      if (!user) {
+        try { setDone(JSON.parse(localStorage.getItem(localKey) || '[]')); } catch { setDone([]); }
+      }
+      return;
+    }
+    let active = true;
+    async function loadCloudProgress() {
+      setSyncMessage('Syncing your progress…');
+      const { data: sessions, error: sessionsError } = await supabase!
+        .from('workout_sessions')
+        .select('id, day_key')
+        .eq('user_id', user!.id)
+        .eq('program_slug', programSlug)
+        .eq('week_number', 1);
+      if (sessionsError) {
+        if (active) setSyncMessage('Could not load cloud progress. Check your connection and try again.');
+        return;
+      }
+      const dayBySession = new Map((sessions ?? []).map(row => [row.id, row.day_key]));
+      const sessionIds = [...dayBySession.keys()];
+      if (!sessionIds.length) {
+        if (active) { setDone([]); setSyncMessage('Progress sync is on.'); }
+        return;
+      }
+      const { data: sets, error: setsError } = await supabase!
+        .from('workout_sets')
+        .select('session_id, exercise_key, is_completed')
+        .eq('user_id', user!.id)
+        .in('session_id', sessionIds)
+        .eq('is_completed', true);
+      if (setsError) {
+        if (active) setSyncMessage('Could not load cloud progress. Check your connection and try again.');
+        return;
+      }
+      const keys = new Set<string>();
+      for (const set of sets ?? []) {
+        const dayKey = dayBySession.get(set.session_id);
+        const index = Number(String(dayKey).replace('day-', '')) - 1;
+        if (Number.isInteger(index) && index >= 0 && index < days.length) keys.add(`${index}:${set.exercise_key}`);
+      }
+      if (active) { setDone([...keys]); setSyncMessage('Progress sync is on.'); }
+    }
+    void loadCloudProgress();
+    return () => { active = false; };
+  }, [user]);
+
+  const current = days[day];
+  const completed = useMemo(() => done.length, [done]);
+
+  async function toggle(item: string) {
+    const key = progressKey(day, item);
+    const shouldComplete = !done.includes(key);
+    const next = shouldComplete ? [...done, key] : done.filter(value => value !== key);
+    setDone(next);
+
+    if (!user || !supabase) {
+      localStorage.setItem(localKey, JSON.stringify(next));
+      return;
+    }
+
+    setSyncMessage('Saving your progress…');
+    try {
+      const dayKey = `day-${day + 1}`;
+      let { data: session, error: findError } = await supabase
+        .from('workout_sessions')
+        .select('id')
+        .eq('user_id', user.id)
+        .eq('program_slug', programSlug)
+        .eq('week_number', 1)
+        .eq('day_key', dayKey)
+        .eq('status', 'in_progress')
+        .maybeSingle();
+      if (findError) throw findError;
+      if (!session) {
+        const { data, error } = await supabase
+          .from('workout_sessions')
+          .insert({ user_id: user.id, program_slug: programSlug, week_number: 1, day_key: dayKey })
+          .select('id')
+          .single();
+        if (error) throw error;
+        session = data;
+      }
+
+      const keyForDatabase = exerciseKey(item);
+      if (shouldComplete) {
+        const rows = [1, 2, 3].map(setNumber => ({
+          session_id: session!.id,
+          user_id: user.id,
+          exercise_key: keyForDatabase,
+          exercise_name: item,
+          set_number: setNumber,
+          is_completed: true,
+        }));
+        const { error } = await supabase.from('workout_sets').upsert(rows, { onConflict: 'session_id,exercise_key,set_number' });
+        if (error) throw error;
+      } else {
+        const { error } = await supabase.from('workout_sets').delete().eq('session_id', session.id).eq('exercise_key', keyForDatabase);
+        if (error) throw error;
+      }
+      setSyncMessage('Progress saved to your account.');
+    } catch (err) {
+      setSyncMessage(err instanceof Error ? `Sync issue: ${err.message}` : 'Progress could not be saved to the cloud.');
+    }
+  }
+
+  if (!authReady) return <div className="auth-wrap"><div className="auth-brand"><span className="brand-mark"><Activity size={19} /></span><span>FORMFORGE</span></div><p className="auth-intro">Preparing your training space…</p></div>;
+  if (isSupabaseConfigured && !user) return <AuthScreen />;
+
+  return <div className="shell">
+    <header>
+      <div className="brand"><span className="brand-mark"><Activity size={19} /></span><span>FORMFORGE</span></div>
+      {user
+        ? <button className="avatar" title="Sign out" aria-label="Sign out" onClick={() => { void supabase?.auth.signOut(); }}><LogOut size={16} /></button>
+        : <button className="avatar" onClick={() => setTab('progress')}>A</button>}
+    </header>
+    <main>
+      {tab === 'home' && <>
+        <p className="eyebrow">YOUR TRAINING, BUILT WITH INTENT</p>
+        <h1>Small steps.<br /><em>Stronger you.</em></h1>
+        <p className="intro">A practical four-week bodyweight programme. Build consistency, move with control, and track every session.</p>
+        <section className="hero"><div className="hero-top"><span>YOUR NEXT SESSION</span><span className="tag">WEEK 01</span></div><h2>{days[0].name}</h2><p>{days[0].focus} · 30 minutes</p><button className="primary" onClick={() => { setDay(0); setTab('plan'); }}>Start workout <ArrowRight size={17} /></button></section>
+        <div className="stats"><div><strong>{completed}</strong><span>Exercises checked</span></div><div><strong>05</strong><span>Training days / week</span></div><div><strong>04</strong><span>Weeks in programme</span></div></div>
+        <section className="section"><div className="section-head"><div><p className="eyebrow">THE ROUTINE</p><h2>Your week at a glance</h2></div><button className="text-btn" onClick={() => setTab('plan')}>View plan <ArrowRight size={15} /></button></div>{days.map((d, i) => <button className="day-row" key={d.name} onClick={() => { setDay(i); setTab('plan'); }}><span className="day-no">0{i + 1}</span><span className="day-copy"><b>{d.name}</b><small>{d.focus}</small></span><span className="duration">{d.minutes} min</span></button>)}</section>
+      </>}
+      {tab === 'plan' && <>
+        <p className="eyebrow">FOUR-WEEK PROGRAMME</p><h1>Train with<br /><em>purpose.</em></h1>
+        <div className="day-tabs">{days.map((d, i) => <button className={day === i ? 'selected' : ''} onClick={() => setDay(i)} key={d.name}>0{i + 1}</button>)}</div>
+        <section className="workout-card"><div className="hero-top"><span>DAY 0{day + 1} · {current.minutes} MIN APPROX.</span><span className="tag">FOUNDATION</span></div><h2>{current.name}</h2><p>{current.focus}</p>{current.items.map((item, i) => {
+          const checked = done.includes(progressKey(day, item));
+          return <button className="exercise" key={item} onClick={() => void toggle(item)}><span className={'check ' + (checked ? 'checked' : '')}>{checked ? <Check size={15} /> : i + 1}</span><span>{item}<small>{i === 3 ? 'Controlled hold' : '3 sets · quality reps'}</small></span></button>;
+        })}<p className="hint">Choose a variation that lets you maintain good form. Rest as needed and stop if you feel pain, dizziness, or unusual discomfort.</p></section>
+        <button className="primary wide" onClick={() => setTab('progress')}>Review progress <ArrowRight size={17} /></button>
+      </>}
+      {tab === 'progress' && <>
+        <p className="eyebrow">CONSISTENCY BUILDS STRENGTH</p><h1>Your work,<br /><em>measured.</em></h1>
+        <section className="hero"><span className="eyebrow">EXERCISES CHECKED</span><div className="big-number">{completed}</div><p>{user ? 'Your completed exercises are saved to your FormForge account.' : 'Exercise checkmarks are saved on this device.'}</p></section>
+        {syncMessage && <p className="sync-status" role="status">{syncMessage}</p>}
+        {!user && isSupabaseConfigured && <p className="sync-status">Sign in to sync progress across devices.</p>}
+        {!isSupabaseConfigured && <p className="sync-status">Guest mode: progress stays on this device until account sync is configured.</p>}
+        <section className="section"><h2>Training principles</h2><div className="principle"><Flame /><span><b>Start manageable</b><small>Build a repeatable habit before adding volume.</small></span></div><div className="principle"><Dumbbell /><span><b>Prioritise form</b><small>Use easier variations whenever technique slips.</small></span></div><div className="principle"><TrendingUp /><span><b>Progress gradually</b><small>Add reps or difficulty only when ready.</small></span></div></section>
+      </>}
+    </main>
+    <nav><button className={tab === 'home' ? 'active' : ''} onClick={() => setTab('home')}><Home /><span>Home</span></button><button className={tab === 'plan' ? 'active' : ''} onClick={() => setTab('plan')}><Dumbbell /><span>Programme</span></button><button className={tab === 'progress' ? 'active' : ''} onClick={() => setTab('progress')}><TrendingUp /><span>Progress</span></button></nav>
+  </div>;
 }
