@@ -235,6 +235,7 @@ export default function App() {
   const [restSeconds, setRestSeconds] = useState(0);
   const [restRunning, setRestRunning] = useState(false);
   const [sessionStartedAt, setSessionStartedAt] = useState<number | null>(null);
+  const [sessionElapsedSeconds, setSessionElapsedSeconds] = useState(0);
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(!isSupabaseConfigured);
   const [done, setDone] = useState<string[]>(() => {
@@ -255,6 +256,14 @@ export default function App() {
     const timer = window.setTimeout(() => setRestSeconds(value => Math.max(0, value - 1)), 1000);
     return () => window.clearTimeout(timer);
   }, [restRunning, restSeconds]);
+
+  useEffect(() => {
+    if (!workoutStarted || sessionStartedAt === null) return;
+    const updateElapsed = () => setSessionElapsedSeconds(Math.max(0, Math.floor((Date.now() - sessionStartedAt) / 1000)));
+    updateElapsed();
+    const timer = window.setInterval(updateElapsed, 1000);
+    return () => window.clearInterval(timer);
+  }, [workoutStarted, sessionStartedAt]);
 
   useEffect(() => {
     if (!supabase) return;
@@ -569,7 +578,7 @@ export default function App() {
         <section className="workout-card"><div className="hero-top"><span>DAY 0{day + 1} · {current.minutes} MIN APPROX.</span><span className="tag">WEEK 0{week}</span></div><h2>{current.name}</h2><p>{current.focus}</p>
           <div className="session-summary"><span>{current.items.length} movements</span><span>3 sets each</span><span>{current.minutes} min</span></div>
           <div className="session-progress"><div className="session-progress-copy"><span>SESSION PROGRESS</span><strong>{current.items.reduce((total, item) => total + [1,2,3].filter(setNumber => done.includes(`${progressKey(week - 1, day, item)}:${setNumber}`)).length, 0)} / {current.items.length * 3} sets</strong></div><div className="progress-track"><span style={{ width: `${Math.round((current.items.reduce((total, item) => total + [1,2,3].filter(setNumber => done.includes(`${progressKey(week - 1, day, item)}:${setNumber}`)).length, 0) / (current.items.length * 3)) * 100)}%` }} /></div></div>
-          {!workoutStarted ? <button className="primary wide" onClick={() => { setWorkoutStarted(true); setSessionStartedAt(Date.now()); setExpandedExercise(current.items[0]); }}>Start this workout <ArrowRight size={17} /></button> : <div className="session-live"><span className="live-dot"/> WORKOUT IN PROGRESS <button className="text-btn" onClick={() => { setWorkoutStarted(false); setExpandedExercise(null); }}>Exit session</button></div>}
+          {!workoutStarted ? <button className="primary wide" onClick={() => { setWorkoutStarted(true); setSessionStartedAt(Date.now()); setExpandedExercise(current.items[0]); }}>Start this workout <ArrowRight size={17} /></button> : <div className="session-live"><span className="live-dot"/> WORKOUT IN PROGRESS <span className="session-elapsed" aria-live="off">{String(Math.floor(sessionElapsedSeconds / 60)).padStart(2, '0')}:{String(sessionElapsedSeconds % 60).padStart(2, '0')} ELAPSED</span> <button className="text-btn" onClick={() => { setWorkoutStarted(false); setExpandedExercise(null); }}>Exit session</button></div>}
           {restSeconds > 0 && <div className="rest-timer"><div><span className="eyebrow">RECOVERY TIME</span><strong>{String(Math.floor(restSeconds / 60)).padStart(2, '0')}:{String(restSeconds % 60).padStart(2, '0')}</strong></div><div><button className="secondary" onClick={() => { setRestSeconds(60); setRestRunning(true); }}>+60 sec</button><button className="text-btn" onClick={() => { setRestSeconds(0); setRestRunning(false); }}>Skip rest</button></div></div>}
           {trainingMessage && <p className="auth-error" role="alert">{trainingMessage}</p>}
            {workoutStarted && <section className="routine-panel"><div className="routine-heading"><div><span className="eyebrow">BEFORE YOU TRAIN</span><h3>Warm up</h3></div><span>{warmupSteps.filter((_, i) => routineChecks[`${week}:${day}:warmup:${i}`]).length}/{warmupSteps.length}</span></div><p>Take a few minutes to prepare your joints and raise your heart rate gently.</p>{warmupSteps.map((step, i) => { const key = `${week}:${day}:warmup:${i}`; return <button type="button" className={`routine-step ${routineChecks[key] ? 'routine-step-done' : ''}`} key={step.title} onClick={() => toggleRoutineStep('warmup', i)}><span className="routine-check">{routineChecks[key] ? '✓' : i + 1}</span><span className="routine-copy"><b>{step.title}</b><small>{step.detail}</small></span><span className="routine-duration">{step.duration}</span></button>; })}</section>}
