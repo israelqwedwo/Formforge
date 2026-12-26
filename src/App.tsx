@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { User } from '@supabase/supabase-js';
-import { Activity, ArrowRight, Camera, Check, Dumbbell, Eye, EyeOff, Flame, Home, LockKeyhole, LogOut, Ruler, Scale, Target, TrendingUp, UserRound } from 'lucide-react';
+import { Activity, ArrowRight, Camera, Check, CalendarDays, ChevronLeft, Clock3, Dumbbell, Eye, EyeOff, Flame, Home, LockKeyhole, LogOut, Ruler, Scale, Sparkles, Target, TrendingUp, UserRound } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 
 const days = [
@@ -201,6 +201,65 @@ function AuthScreen() {
       <p className="auth-switch">{mode === 'signup' ? 'Already have an account?' : 'New to FormForge?'} <button onClick={() => { setMode(mode === 'signup' ? 'signin' : 'signup'); setError(''); setMessage(''); }}>{mode === 'signup' ? 'Sign in' : 'Create an account'}</button></p>
     </section>
     <p className="auth-foot">Your workout history belongs to you. Only your signed-in account can access it.</p>
+  </div>;
+}
+
+
+type OnboardingProps = { user: User; onComplete: (metadata: Record<string, unknown>) => void };
+
+function OnboardingScreen({ user, onComplete }: OnboardingProps) {
+  const existing = user.user_metadata ?? {};
+  const [step, setStep] = useState(0);
+  const [name, setName] = useState(String(existing.display_name ?? ''));
+  const [goal, setGoal] = useState(String(existing.fitness_goal ?? 'improve_fitness'));
+  const [level, setLevel] = useState(String(existing.fitness_level ?? 'beginner'));
+  const [daysPerWeek, setDaysPerWeek] = useState(String(existing.training_days_per_week ?? '3'));
+  const [sessionLength, setSessionLength] = useState(String(existing.session_length_minutes ?? '30'));
+  const [equipment, setEquipment] = useState(String(existing.equipment_preference ?? 'bodyweight'));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const goalOptions = [
+    { value: 'improve_fitness', title: 'Improve my fitness', detail: 'Feel fitter, move better and build consistency', icon: Activity },
+    { value: 'build_muscle', title: 'Build muscle', detail: 'Develop strength and lean muscle', icon: Dumbbell },
+    { value: 'build_strength', title: 'Build strength', detail: 'Get stronger through progressive training', icon: Flame },
+    { value: 'lose_weight', title: 'Lose weight', detail: 'Build an active, sustainable routine', icon: TrendingUp },
+  ];
+  const levels = [
+    { value: 'beginner', title: 'Beginner', detail: 'I am new or returning after a break' },
+    { value: 'intermediate', title: 'Intermediate', detail: 'I train sometimes and know the basics' },
+    { value: 'advanced', title: 'Advanced', detail: 'I train consistently and know my limits' },
+  ];
+  async function finish() {
+    if (!supabase) return;
+    setBusy(true); setError('');
+    const metadata = {
+      display_name: name.trim(), fitness_goal: goal, fitness_level: level,
+      training_days_per_week: Number(daysPerWeek), session_length_minutes: Number(sessionLength),
+      equipment_preference: equipment, formforge_onboarding_complete: true,
+      formforge_onboarding_completed_at: new Date().toISOString(),
+    };
+    try {
+      const { error: updateError } = await supabase.auth.updateUser({ data: metadata });
+      if (updateError) throw updateError;
+      await supabase.from('profiles').update({ display_name: name.trim(), fitness_goal: goal, updated_at: new Date().toISOString() }).eq('id', user.id);
+      onComplete(metadata);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'We could not save your preferences. Please try again.');
+    } finally { setBusy(false); }
+  }
+  return <div className="onboarding-shell">
+    <header className="onboarding-top"><div className="brand"><span className="brand-mark"><Activity size={19} /></span><span>FORMFORGE</span></div>{step > 0 && step < 5 && <span className="onboarding-count">{step} OF 4</span>}</header>
+    {step > 0 && step < 5 && <div className="onboarding-progress" aria-label={'Step ' + step + ' of 4'}><span style={{ width: (step / 4 * 100) + '%' }} /></div>}
+    <main className="onboarding-main">
+      {step === 0 && <section className="onboarding-welcome"><div className="onboarding-photo"><img src="https://images.unsplash.com/photo-1597347409198-f190c008a3bd?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=80&w=1400" alt="Athlete preparing for a bodyweight workout"/><div className="onboarding-photo-shade"/><span className="onboarding-photo-label">TRAIN WITH INTENTION</span></div><p className="eyebrow">WELCOME TO FORMFORGE</p><h1>Your strength.<br/><em>Your pace.</em></h1><p className="onboarding-copy">A training space shaped around your goals, your schedule and the progress you make every day.</p><div className="onboarding-points"><span><Check size={15}/> A plan built around you</span><span><Check size={15}/> Clear coaching for every movement</span><span><Check size={15}/> Progress you can actually track</span></div><button className="primary wide" onClick={() => setStep(1)}>Build my starting plan <ArrowRight size={17}/></button><p className="onboarding-footnote">A few quick choices. You can change them any time.</p></section>}
+      {step === 1 && <section className="onboarding-panel"><p className="eyebrow">01 / YOUR DIRECTION</p><h1>What are you<br/><em>working towards?</em></h1><p className="onboarding-copy">Choose the outcome that matters most right now. We’ll use it to shape your training experience.</p><div className="onboarding-options">{goalOptions.map(option => { const Icon = option.icon; return <button key={option.value} className={goal === option.value ? 'onboarding-option selected' : 'onboarding-option'} onClick={() => setGoal(option.value)}><span className="onboarding-option-icon"><Icon size={19}/></span><span><b>{option.title}</b><small>{option.detail}</small></span><span className="onboarding-radio">{goal === option.value ? <Check size={14}/> : ''}</span></button>; })}</div></section>}
+      {step === 2 && <section className="onboarding-panel"><p className="eyebrow">02 / YOUR EXPERIENCE</p><h1>Where are you<br/><em>starting from?</em></h1><p className="onboarding-copy">There is no wrong answer. This helps us set a sensible starting point.</p><div className="onboarding-options">{levels.map(option => <button key={option.value} className={level === option.value ? 'onboarding-option selected' : 'onboarding-option'} onClick={() => setLevel(option.value)}><span><b>{option.title}</b><small>{option.detail}</small></span><span className="onboarding-radio">{level === option.value ? <Check size={14}/> : ''}</span></button>)}</div></section>}
+      {step === 3 && <section className="onboarding-panel"><p className="eyebrow">03 / YOUR ROUTINE</p><h1>Make it fit<br/><em>your life.</em></h1><p className="onboarding-copy">Consistency beats an unrealistic schedule. Choose what feels manageable.</p><div className="onboarding-field"><span><CalendarDays size={17}/> Training days each week</span><div className="onboarding-choice-row">{['2','3','4','5'].map(value => <button key={value} className={daysPerWeek === value ? 'selected' : ''} onClick={() => setDaysPerWeek(value)}>{value}</button>)}</div></div><div className="onboarding-field"><span><Clock3 size={17}/> Time you usually have</span><div className="onboarding-choice-row">{['15','20','30','45'].map(value => <button key={value} className={sessionLength === value ? 'selected' : ''} onClick={() => setSessionLength(value)}>{value}<small>m</small></button>)}</div></div></section>}
+      {step === 4 && <section className="onboarding-panel"><p className="eyebrow">04 / YOUR SETUP</p><h1>Train with<br/><em>what you have.</em></h1><p className="onboarding-copy">We’ll keep your starting recommendations practical for your space and equipment.</p><div className="onboarding-options">{[{value:'bodyweight',title:'No equipment',detail:'Bodyweight workouts at home or anywhere'},{value:'basic',title:'A few basics',detail:'For example, a mat, resistance bands or dumbbells'},{value:'gym',title:'Full gym access',detail:'I can use a range of gym equipment'}].map(option => <button key={option.value} className={equipment === option.value ? 'onboarding-option selected' : 'onboarding-option'} onClick={() => setEquipment(option.value)}><span><b>{option.title}</b><small>{option.detail}</small></span><span className="onboarding-radio">{equipment === option.value ? <Check size={14}/> : ''}</span></button>)}</div><label className="onboarding-name">What should we call you?<input value={name} onChange={event => setName(event.target.value)} maxLength={80} placeholder="Your name (optional)" autoComplete="given-name"/></label></section>}
+      {step === 5 && <section className="onboarding-ready"><span className="onboarding-ready-icon"><Sparkles size={27}/></span><p className="eyebrow">YOUR FOUNDATION IS SET</p><h1>Ready to<br/><em>get stronger.</em></h1><p className="onboarding-copy">We’ve saved your starting preferences. Your plan can evolve as you do.</p><div className="onboarding-summary"><div><span>PRIMARY GOAL</span><b>{goalOptions.find(item => item.value === goal)?.title}</b></div><div><span>EXPERIENCE</span><b>{level.charAt(0).toUpperCase() + level.slice(1)}</b></div><div><span>WEEKLY ROUTINE</span><b>{daysPerWeek} days · {sessionLength} minutes</b></div><div><span>EQUIPMENT</span><b>{equipment === 'bodyweight' ? 'No equipment' : equipment === 'basic' ? 'A few basics' : 'Full gym access'}</b></div></div>{error && <p className="auth-error" role="alert">{error}</p>}<button className="primary wide" disabled={busy} onClick={() => void finish()}>{busy ? 'Saving your plan…' : 'Enter FormForge'} <ArrowRight size={17}/></button></section>}
+      {step > 0 && step < 5 && <div className="onboarding-actions"><button className="onboarding-back" onClick={() => setStep(value => Math.max(0,value-1))}><ChevronLeft size={16}/> Back</button><button className="primary" onClick={() => setStep(value => Math.min(5,value+1))}>Continue <ArrowRight size={16}/></button></div>}
+    </main>
+    <p className="onboarding-privacy">Your preferences are saved to your account. Optional details can be changed later in your profile.</p>
   </div>;
 }
 
@@ -541,6 +600,7 @@ export default function App() {
 
   if (!authReady) return <div className="auth-wrap"><div className="auth-brand"><span className="brand-mark"><Activity size={19} /></span><span>FORMFORGE</span></div><p className="auth-intro">Preparing your training space…</p></div>;
   if (isSupabaseConfigured && !user) return <AuthScreen />;
+  if (user && user.user_metadata?.formforge_onboarding_complete !== true) return <OnboardingScreen user={user} onComplete={metadata => setUser(current => current ? { ...current, user_metadata: { ...current.user_metadata, ...metadata } } : current)} />;
 
   return <div className="shell">
     <header>
