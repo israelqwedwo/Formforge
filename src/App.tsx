@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { User } from '@supabase/supabase-js';
-import { Activity, ArrowRight, Camera, Check, CalendarDays, ChevronLeft, Clock3, Dumbbell, Eye, EyeOff, Flame, Home, LockKeyhole, LogOut, Ruler, Scale, Sparkles, Target, TrendingUp, UserRound } from 'lucide-react';
+import { Activity, ArrowRight, Bookmark, Camera, Check, CalendarDays, ChevronLeft, Clock3, Dumbbell, Eye, EyeOff, Flame, Home, LockKeyhole, LogOut, Ruler, Scale, Search, Sparkles, Target, TrendingUp, UserRound } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 
 const days = [
@@ -264,7 +264,10 @@ function OnboardingScreen({ user, onComplete }: OnboardingProps) {
 }
 
 export default function App() {
-  const [tab, setTab] = useState<'home' | 'plan' | 'progress' | 'profile'>('home');
+  const [tab, setTab] = useState<'home' | 'discover' | 'plan' | 'progress' | 'profile'>('home');
+  const [discoverQuery, setDiscoverQuery] = useState('');
+  const [discoverLevel, setDiscoverLevel] = useState('All');
+  const [savedWorkouts, setSavedWorkouts] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem('formforge-saved-workouts') || '[]'); } catch { return []; } });
   const [profileName, setProfileName] = useState('');
   const [profileLoading, setProfileLoading] = useState(false);
   const [profileSaving, setProfileSaving] = useState(false);
@@ -629,6 +632,18 @@ export default function App() {
         <div className="stats"><div><strong>{completed}</strong><span>Exercises started</span></div><div><strong>05</strong><span>Training days / week</span></div><div><strong>04</strong><span>Weeks in programme</span></div></div>
         <section className="section"><div className="section-head"><div><p className="eyebrow">THE ROUTINE</p><h2>Your week at a glance</h2></div><button className="text-btn" onClick={() => setTab('plan')}>View plan <ArrowRight size={15} /></button></div>{days.map((d, i) => <button className="day-row" key={d.name} onClick={() => { setDay(i); setTab('plan'); }}><span className="day-no">0{i + 1}</span><span className="day-copy"><b>{d.name}</b><small>{d.focus}</small></span><span className="duration">{d.minutes} min</span></button>)}</section>
       </>}
+
+      {tab === 'discover' && <>
+        <p className="eyebrow">FIND YOUR NEXT SESSION</p><h1>Explore.<br/><em>Then get moving.</em></h1>
+        <p className="intro">Find a session that fits your focus and your day. Every workout includes clear movement guidance and a practical starting point.</p>
+        <div className="discover-search"><Search size={18}/><input aria-label="Search workouts and exercises" placeholder="Search workouts or exercises" value={discoverQuery} onChange={event => setDiscoverQuery(event.target.value)}/>{discoverQuery && <button aria-label="Clear search" onClick={() => setDiscoverQuery('')}>×</button>}</div>
+        <div className="discover-filters" aria-label="Filter by experience">{['All','Beginner','Intermediate','Advanced'].map(value => <button key={value} className={discoverLevel === value ? 'selected' : ''} onClick={() => setDiscoverLevel(value)}>{value}</button>)}</div>
+        <section className="section discover-section"><div className="section-head"><div><p className="eyebrow">CURATED FOR YOU</p><h2>Training sessions</h2></div><span className="tag">{days.length} SESSIONS</span></div>
+          {days.filter(item => { const q=discoverQuery.trim().toLowerCase(); const match=!q || item.name.toLowerCase().includes(q) || item.focus.toLowerCase().includes(q) || item.items.some(n=>n.toLowerCase().includes(q)); const level=discoverLevel==='All' || discoverLevel==='Beginner' || (discoverLevel==='Intermediate' ? item.minutes>=25 : item.items.length>=4); return match && level; }).map(item => { const index=days.findIndex(d=>d.name===item.name); const saved=savedWorkouts.includes(item.name); const photo=['photo-1534438327276-14e5300c3a48','photo-1517836357463-d25dfeac3438','photo-1571019613454-1cb2f99b2d8b','photo-1583454110551-21f2fa2afe61','photo-1518611012118-696072aa579a'][index]; return <article className="discover-card" key={item.name}><div className="discover-card-image"><img src={'https://images.unsplash.com/'+photo+'?auto=format&fit=crop&w=1000&q=80'} alt={item.name+' training session'} loading="lazy"/><span className="discover-card-tag">{index<2?'FOUNDATION':'STRENGTH & CONTROL'}</span><button className={saved?'discover-save saved':'discover-save'} aria-label={saved?'Remove saved workout':'Save workout'} onClick={()=>setSavedWorkouts(current=>{const next=current.includes(item.name)?current.filter(n=>n!==item.name):[...current,item.name];localStorage.setItem('formforge-saved-workouts',JSON.stringify(next));return next;})}><Bookmark size={17} fill={saved?'currentColor':'none'}/></button></div><div className="discover-card-body"><div className="discover-card-meta"><span>{item.minutes} MIN</span><span>{item.items.length} MOVEMENTS</span><span>{item.focus}</span></div><h3>{item.name}</h3><p>{item.items.slice(0,3).join(' · ')}{item.items.length>3?' +':''}</p><button className="primary wide" onClick={()=>{setDay(index);setTab('plan');}}>View session <ArrowRight size={16}/></button></div></article>; })}
+          {days.filter(item=>{const q=discoverQuery.trim().toLowerCase();return(!q||item.name.toLowerCase().includes(q)||item.focus.toLowerCase().includes(q)||item.items.some(n=>n.toLowerCase().includes(q)))&&(discoverLevel==='All'||discoverLevel==='Beginner'||(discoverLevel==='Intermediate'?item.minutes>=25:item.items.length>=4));}).length===0 && <div className="history-empty"><b>No sessions found</b><p>Try another workout name, muscle group or movement.</p><button className="text-btn" onClick={()=>{setDiscoverQuery('');setDiscoverLevel('All');}}>Clear filters</button></div>}
+        </section>
+        <section className="section"><div className="section-head"><div><p className="eyebrow">YOUR COLLECTION</p><h2>Saved sessions</h2></div><span className="tag">{savedWorkouts.length} SAVED</span></div>{savedWorkouts.length?savedWorkouts.map(name=>{const index=days.findIndex(item=>item.name===name);return <button className="day-row" key={name} onClick={()=>{setDay(Math.max(0,index));setTab('plan');}}><span className="day-no"><Bookmark size={14}/></span><span className="day-copy"><b>{name}</b><small>Saved workout</small></span><ArrowRight size={16}/></button>;}):<p className="intro">Save a session with the bookmark icon and it will be waiting here.</p>}</section>
+      </>}
       {tab === 'plan' && <>
         <p className="eyebrow">FOUR-WEEK TRAINING PLAN</p><h1>Build your<br /><em>foundation.</em></h1>
         <p className="intro">Five focused sessions each week. Choose your week and training day, then open each movement for coaching cues and a suitable variation.</p>
@@ -712,6 +727,6 @@ export default function App() {
       </>}
     </main>
     <footer className="app-credits">Exercise data by <a href="https://repdb.co/" target="_blank" rel="noreferrer">RepDB (repdb.co)</a></footer>
-    <nav><button className={tab === 'home' ? 'active' : ''} onClick={() => setTab('home')}><Home /><span>Home</span></button><button className={tab === 'plan' ? 'active' : ''} onClick={() => setTab('plan')}><Dumbbell /><span>Programme</span></button><button className={tab === 'progress' ? 'active' : ''} onClick={() => setTab('progress')}><TrendingUp /><span>Progress</span></button><button className={tab === 'profile' ? 'active' : ''} onClick={() => setTab('profile')}><UserRound /><span>Profile</span></button></nav>
+    <nav><button className={tab === 'home' ? 'active' : ''} onClick={() => setTab('home')}><Home/><span>Home</span></button><button className={tab === 'discover' ? 'active' : ''} onClick={() => setTab('discover')}><Search/><span>Discover</span></button><button className={tab === 'plan' ? 'active' : ''} onClick={() => setTab('plan')}><Dumbbell/><span>Train</span></button><button className={tab === 'progress' ? 'active' : ''} onClick={() => setTab('progress')}><TrendingUp/><span>Progress</span></button><button className={tab === 'profile' ? 'active' : ''} onClick={() => setTab('profile')}><UserRound/><span>Profile</span></button></nav>
   </div>;
 }
