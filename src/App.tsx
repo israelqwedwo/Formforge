@@ -17,6 +17,33 @@ const programSlug = 'formforge-four-week-bodyweight';
 const exerciseKey = (name: string) => name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const progressKey = (dayIndex: number, name: string) => `${dayIndex}:${exerciseKey(name)}`;
 
+
+async function compressProfilePhoto(file: File): Promise<File> {
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = objectUrl;
+    await new Promise<void>((resolve, reject) => {
+      image.onload = () => resolve();
+      image.onerror = () => reject(new Error('Image could not be opened.'));
+    });
+    const maxDimension = 512;
+    const scale = Math.min(1, maxDimension / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Photo compression is unavailable.');
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob(result => result ? resolve(result) : reject(new Error('Photo compression failed.')), 'image/jpeg', 0.78);
+    });
+    return new File([blob], 'profile-photo.jpg', { type: 'image/jpeg', lastModified: Date.now() });
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
 function AuthScreen() {
   const [mode, setMode] = useState<'signin' | 'signup'>('signup');
   const [displayName, setDisplayName] = useState('');
@@ -265,22 +292,32 @@ export default function App() {
     }
     setAvatarBusy(true);
     setProfileError('');
-    const extension = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
-    const path = `${user.id}/avatar-${Date.now()}.${extension}`;
-    const { error: uploadError } = await supabase.storage.from('formforge-avatars').upload(path, file, { upsert: true, contentType: file.type });
-    if (uploadError) {
-      setProfileError('Your photo could not be uploaded. Please try again.');
-    } else {
-      const { error: updateError } = await supabase.from('profiles').update({ avatar_path: path, updated_at: new Date().toISOString() }).eq('id', user.id);
-      if (updateError) setProfileError('Photo uploaded, but your profile could not be updated. Please try again.');
-      else {
-        setAvatarPath(path);
-        const { data } = supabase.storage.from('formforge-avatars').getPublicUrl(path);
-        setAvatarUrl(data.publicUrl);
-        setProfileMessage('Your profile photo has been updated.');
+    try {
+      // Resize and compress before upload so the profile image loads quickly on mobile data.
+      const optimizedFile = await compressProfilePhoto(file);
+      const path = `${user.id}/avatar-${Date.now()}.jpg`;
+      const { error: uploadError } = await supabase.storage.from('formforge-avatars').upload(path, optimizedFile, {
+        upsert: true,
+        contentType: 'image/jpeg',
+        cacheControl: '31536000',
+      });
+      if (uploadError) {
+        setProfileError('Your photo could not be uploaded. Please try again.');
+      } else {
+        const { error: updateError } = await supabase.from('profiles').update({ avatar_path: path, updated_at: new Date().toISOString() }).eq('id', user.id);
+        if (updateError) setProfileError('Photo uploaded, but your profile could not be updated. Please try again.');
+        else {
+          setAvatarPath(path);
+          const { data } = supabase.storage.from('formforge-avatars').getPublicUrl(path);
+          setAvatarUrl(data.publicUrl);
+          setProfileMessage('Your profile photo has been updated.');
+        }
       }
+    } catch {
+      setProfileError('We could not prepare that photo. Please choose another image and try again.');
+    } finally {
+      setAvatarBusy(false);
     }
-    setAvatarBusy(false);
   }
 
   async function changePassword(event: FormEvent) {
