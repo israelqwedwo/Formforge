@@ -531,7 +531,18 @@ export default function App() {
         <p className="eyebrow">YOUR TRAINING, BUILT WITH INTENT</p>
         <h1>Small steps.<br /><em>Stronger you.</em></h1>
         <p className="intro">A practical four-week bodyweight programme. Build consistency, move with control, and track every session.</p>
-        <section className="hero"><div className="hero-top"><span>YOUR NEXT SESSION</span><span className="tag">WEEK 01</span></div><h2>{days[0].name}</h2><p>{days[0].focus} · 30 minutes</p><button className="primary" onClick={() => { setDay(0); setTab('plan'); }}>Start workout <ArrowRight size={17} /></button></section>
+        <section className="home-feature">
+          <img className="home-feature-image" src="https://images.unsplash.com/photo-1597347409198-f190c008a3bd?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=75&w=1600" alt="Athlete holding a strong push-up position outdoors" fetchPriority="high" />
+          <div className="home-feature-shade" />
+          <div className="home-feature-content">
+            <div className="hero-top"><span>YOUR NEXT SESSION</span><span className="tag">WEEK 01</span></div>
+            <span className="feature-kicker">01 / UPPER BODY</span>
+            <h2>{days[0].name}</h2>
+            <p>{days[0].focus} <span>·</span> 30 minutes</p>
+            <button className="primary" onClick={() => { setDay(0); setTab('plan'); }}>Start workout <ArrowRight size={17} /></button>
+          </div>
+          <span className="photo-credit">Photo: Lawrence Crayton / Unsplash</span>
+        </section>
         <div className="stats"><div><strong>{completed}</strong><span>Exercises started</span></div><div><strong>05</strong><span>Training days / week</span></div><div><strong>04</strong><span>Weeks in programme</span></div></div>
         <section className="section"><div className="section-head"><div><p className="eyebrow">THE ROUTINE</p><h2>Your week at a glance</h2></div><button className="text-btn" onClick={() => setTab('plan')}>View plan <ArrowRight size={15} /></button></div>{days.map((d, i) => <button className="day-row" key={d.name} onClick={() => { setDay(i); setTab('plan'); }}><span className="day-no">0{i + 1}</span><span className="day-copy"><b>{d.name}</b><small>{d.focus}</small></span><span className="duration">{d.minutes} min</span></button>)}</section>
       </>}
