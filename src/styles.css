@@ -348,3 +348,17 @@ nav button.active{color:var(--lime)}
 nav button.active svg{filter:drop-shadow(0 0 7px #c7f36b55)}
 .sync-status{background:#17231b;border-color:#2e3c31;color:#b5c1b6}
 @media(max-width:420px){.profile-stats>div{padding:12px 8px}.profile-stats strong{font-size:18px}.profile-stats span{font-size:9px}nav{bottom:12px;height:66px}}
+
+
+/* Exercise movement references */
+.exercise-visual{margin:0 0 15px;padding:12px;border:1px solid #344638;border-radius:14px;background:linear-gradient(145deg,#1b2a20,#111a14)}
+.exercise-visual-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.exercise-visual-heading>span:last-child{font:10px 'DM Mono';color:#b7c5b7}
+.exercise-visual-poses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.exercise-visual-poses figure{min-width:0;margin:0;overflow:hidden;border:1px solid #334337;border-radius:10px;background:#f0f0e9}
+.exercise-visual-poses figure:only-child{grid-column:1/-1;max-width:260px;justify-self:center;width:100%}
+.exercise-visual-poses img{display:block;width:100%;aspect-ratio:1/1;object-fit:contain}
+.exercise-visual-poses figcaption{padding:7px 8px;background:#18241b;color:#c7f36b;text-align:center;font:9px 'DM Mono';letter-spacing:1px}
+.exercise-visual-credit{display:inline-block;margin-top:9px;color:#aab8aa;font-size:9px;text-decoration:underline;text-underline-offset:3px}
+.exercise-visual-credit:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+@media(max-width:380px){.exercise-visual{padding:9px}.exercise-visual-poses{gap:6px}}
