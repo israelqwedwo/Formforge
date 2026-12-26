@@ -18,9 +18,9 @@ const exerciseKey = (name: string) => name.toLowerCase().trim().replace(/[^a-z0-
 
 function weeklyPrescription(target: string, weekNumber: number): string {
   const bump = Math.min(weekNumber - 1, 2);
-  const range = target.match(/(\\d+)[–-](\\d+)( reps| sec)/);
+  const range = target.match(/(\d+)[–-](\d+)( reps| sec)/);
   if (range) return `${Number(range[1]) + bump}–${Number(range[2]) + bump * (range[3] === ' sec' ? 5 : 2)}${range[3]}`;
-  const eachSide = target.match(/(\\d+) each side/);
+  const eachSide = target.match(/(\d+) each side/);
   if (eachSide) return `${Number(eachSide[1]) + bump} each side`;
   return target;
 }
