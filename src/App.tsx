@@ -454,12 +454,19 @@ export default function App() {
   async function finishWorkout() {
     if (user && supabase) {
       try {
-        const { error } = await supabase.from('workout_sessions').update({
+        const completedAt = new Date().toISOString();
+        const durationSeconds = sessionStartedAt ? Math.min(86400, Math.max(0, Math.floor((Date.now() - sessionStartedAt) / 1000))) : null;
+        const { data: savedSession, error } = await supabase.from('workout_sessions').update({
           status: 'completed',
-          completed_at: new Date().toISOString(),
-          duration_seconds: sessionStartedAt ? Math.min(86400, Math.max(0, Math.floor((Date.now() - sessionStartedAt) / 1000))) : null,
-        }).eq('user_id', user.id).eq('program_slug', programSlug).eq('week_number', week).eq('day_key', `day-${day + 1}`).eq('status', 'in_progress');
+          completed_at: completedAt,
+          duration_seconds: durationSeconds,
+        }).eq('user_id', user.id).eq('program_slug', programSlug).eq('week_number', week).eq('day_key', `day-${day + 1}`).eq('status', 'in_progress')
+          .select('id, week_number, day_key, completed_at, duration_seconds').maybeSingle();
         if (error) throw error;
+        if (savedSession) {
+          setWorkoutHistory(current => [savedSession, ...current.filter(session => session.id !== savedSession.id)]
+            .sort((a, b) => new Date(b.completed_at ?? 0).getTime() - new Date(a.completed_at ?? 0).getTime()));
+        }
         setSyncMessage('Workout finished. Your session has been saved.');
       } catch {
         setSyncMessage('Your workout is finished on this device, but the session could not be synced.');
@@ -525,7 +532,7 @@ export default function App() {
         <h1>Small steps.<br /><em>Stronger you.</em></h1>
         <p className="intro">A practical four-week bodyweight programme. Build consistency, move with control, and track every session.</p>
         <section className="hero"><div className="hero-top"><span>YOUR NEXT SESSION</span><span className="tag">WEEK 01</span></div><h2>{days[0].name}</h2><p>{days[0].focus} · 30 minutes</p><button className="primary" onClick={() => { setDay(0); setTab('plan'); }}>Start workout <ArrowRight size={17} /></button></section>
-        <div className="stats"><div><strong>{completed}</strong><span>Exercises checked</span></div><div><strong>05</strong><span>Training days / week</span></div><div><strong>04</strong><span>Weeks in programme</span></div></div>
+        <div className="stats"><div><strong>{completed}</strong><span>Exercises started</span></div><div><strong>05</strong><span>Training days / week</span></div><div><strong>04</strong><span>Weeks in programme</span></div></div>
         <section className="section"><div className="section-head"><div><p className="eyebrow">THE ROUTINE</p><h2>Your week at a glance</h2></div><button className="text-btn" onClick={() => setTab('plan')}>View plan <ArrowRight size={15} /></button></div>{days.map((d, i) => <button className="day-row" key={d.name} onClick={() => { setDay(i); setTab('plan'); }}><span className="day-no">0{i + 1}</span><span className="day-copy"><b>{d.name}</b><small>{d.focus}</small></span><span className="duration">{d.minutes} min</span></button>)}</section>
       </>}
       {tab === 'plan' && <>
@@ -584,7 +591,7 @@ export default function App() {
         </section>
         <section className="section profile-section">
           <div className="section-head"><div><p className="eyebrow">YOUR ACTIVITY</p><h2>Training snapshot</h2></div></div>
-          <div className="profile-stats"><div><strong>{completedWorkoutDays}</strong><span>Days with activity</span></div><div><strong>{completed}</strong><span>Exercises checked</span></div><div><strong>4 weeks</strong><span>Programme length</span></div></div>
+          <div className="profile-stats"><div><strong>{completedWorkoutDays}</strong><span>Training days logged</span></div><div><strong>{completed}</strong><span>Exercises started</span></div><div><strong>4 weeks</strong><span>Programme length</span></div></div>
           <p className="field-note">Activity counts are based on the workout progress currently synced to this account.</p>
         </section>
         <section className="section profile-section">
