@@ -237,6 +237,7 @@ export default function App() {
       const keys = new Set<string>();
       for (const set of sets ?? []) {
         const dayKey = dayBySession.get(set.session_id);
+        if (!dayKey) continue;
         const index = Number(String(dayKey.dayKey).replace('day-', '')) - 1;
         if (Number.isInteger(index) && index >= 0 && index < days.length) keys.add(`${dayKey.weekNumber - 1}:${index}:${set.exercise_key}:${set.set_number}`);
       }
