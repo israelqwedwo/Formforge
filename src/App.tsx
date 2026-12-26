@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { User } from '@supabase/supabase-js';
-import { Activity, ArrowRight, Check, Dumbbell, Flame, Home, LogOut, TrendingUp, UserRound } from 'lucide-react';
+import { Activity, ArrowRight, Camera, Check, Dumbbell, Flame, Home, LockKeyhole, LogOut, Ruler, Scale, Target, TrendingUp, UserRound } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 
 const days = [
@@ -107,6 +107,17 @@ export default function App() {
   const [profileSaving, setProfileSaving] = useState(false);
   const [profileMessage, setProfileMessage] = useState('');
   const [profileError, setProfileError] = useState('');
+  const [fitnessGoal, setFitnessGoal] = useState('improve_fitness');
+  const [heightCm, setHeightCm] = useState('');
+  const [weightKg, setWeightKg] = useState('');
+  const [avatarPath, setAvatarPath] = useState('');
+  const [avatarUrl, setAvatarUrl] = useState('');
+  const [avatarBusy, setAvatarBusy] = useState(false);
+  const [password, setPassword] = useState('');
+  const [passwordConfirm, setPasswordConfirm] = useState('');
+  const [passwordBusy, setPasswordBusy] = useState(false);
+  const [securityMessage, setSecurityMessage] = useState('');
+  const [securityError, setSecurityError] = useState('');
   const [day, setDay] = useState(0);
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(!isSupabaseConfigured);
@@ -191,12 +202,22 @@ export default function App() {
       setProfileError('');
       const { data, error } = await supabase!
         .from('profiles')
-        .select('display_name')
+        .select('display_name, fitness_goal, height_cm, weight_kg, avatar_path')
         .eq('id', user!.id)
         .maybeSingle();
       if (!active) return;
       if (error) setProfileError('We could not load your profile. Please try again.');
-      else setProfileName(data?.display_name ?? String(user!.user_metadata?.display_name ?? ''));
+      else {
+        setProfileName(data?.display_name ?? String(user!.user_metadata?.display_name ?? ''));
+        setFitnessGoal(data?.fitness_goal ?? 'improve_fitness');
+        setHeightCm(data?.height_cm == null ? '' : String(data.height_cm));
+        setWeightKg(data?.weight_kg == null ? '' : String(data.weight_kg));
+        setAvatarPath(data?.avatar_path ?? '');
+        if (data?.avatar_path) {
+          const { data: publicData } = supabase!.storage.from('formforge-avatars').getPublicUrl(data.avatar_path);
+          setAvatarUrl(publicData.publicUrl);
+        } else setAvatarUrl('');
+      }
       setProfileLoading(false);
     }
     void loadProfile();
@@ -216,7 +237,13 @@ export default function App() {
     setProfileMessage('');
     const { error } = await supabase
       .from('profiles')
-      .update({ display_name: cleanName, updated_at: new Date().toISOString() })
+      .update({
+        display_name: cleanName,
+        fitness_goal: fitnessGoal || null,
+        height_cm: heightCm.trim() ? Number(heightCm) : null,
+        weight_kg: weightKg.trim() ? Number(weightKg) : null,
+        updated_at: new Date().toISOString(),
+      })
       .eq('id', user.id);
     setProfileSaving(false);
     if (error) setProfileError('Your changes could not be saved. Please try again.');
@@ -226,8 +253,57 @@ export default function App() {
     }
   }
 
+  async function uploadAvatar(file?: File) {
+    if (!file || !supabase || !user) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setProfileError('Choose a JPG, PNG or WebP image.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setProfileError('Your photo must be 5 MB or smaller.');
+      return;
+    }
+    setAvatarBusy(true);
+    setProfileError('');
+    const extension = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+    const path = `${user.id}/avatar-${Date.now()}.${extension}`;
+    const { error: uploadError } = await supabase.storage.from('formforge-avatars').upload(path, file, { upsert: true, contentType: file.type });
+    if (uploadError) {
+      setProfileError('Your photo could not be uploaded. Please try again.');
+    } else {
+      const { error: updateError } = await supabase.from('profiles').update({ avatar_path: path, updated_at: new Date().toISOString() }).eq('id', user.id);
+      if (updateError) setProfileError('Photo uploaded, but your profile could not be updated. Please try again.');
+      else {
+        setAvatarPath(path);
+        const { data } = supabase.storage.from('formforge-avatars').getPublicUrl(path);
+        setAvatarUrl(data.publicUrl);
+        setProfileMessage('Your profile photo has been updated.');
+      }
+    }
+    setAvatarBusy(false);
+  }
+
+  async function changePassword(event: FormEvent) {
+    event.preventDefault();
+    if (!supabase || !user) return;
+    if (password.length < 8) { setSecurityError('Use at least 8 characters for your new password.'); return; }
+    if (password !== passwordConfirm) { setSecurityError('The passwords do not match.'); return; }
+    setPasswordBusy(true);
+    setSecurityError('');
+    setSecurityMessage('');
+    const { error } = await supabase.auth.updateUser({ password });
+    setPasswordBusy(false);
+    if (error) setSecurityError(error.message);
+    else {
+      setPassword('');
+      setPasswordConfirm('');
+      setSecurityMessage('Your password has been changed.');
+    }
+  }
+
   const current = days[day];
   const completed = useMemo(() => done.length, [done]);
+  const completedWorkoutDays = useMemo(() => new Set(done.map(key => key.split(':')[0])).size, [done]);
 
   async function toggle(item: string) {
     const key = progressKey(day, item);
@@ -315,22 +391,44 @@ export default function App() {
       </>}
       {tab === 'profile' && <>
         <p className="eyebrow">YOUR ACCOUNT</p><h1>Your<br /><em>profile.</em></h1>
-        <section className="profile-card">
-          <div className="profile-avatar"><UserRound size={25} /></div>
-          <div><h2>{profileName || 'Your profile'}</h2><p>FormForge member</p></div>
+        <section className="profile-card profile-hero">
+          <div className="profile-avatar profile-photo">{avatarUrl ? <img src={avatarUrl} alt="Your profile" /> : <UserRound size={25} />}</div>
+          <div className="profile-identity"><h2>{profileName || 'Your profile'}</h2><p>FormForge member</p></div>
+          <label className="avatar-upload" title="Upload profile photo"><Camera size={17} /><input type="file" accept="image/jpeg,image/png,image/webp" disabled={avatarBusy} onChange={e => { void uploadAvatar(e.target.files?.[0]); e.currentTarget.value = ''; }} /></label>
         </section>
+        {avatarBusy && <p className="sync-status">Uploading your photo…</p>}
         <section className="section profile-section">
-          <div className="section-head"><div><p className="eyebrow">PERSONAL DETAILS</p><h2>Account information</h2></div></div>
+          <div className="section-head"><div><p className="eyebrow">PERSONAL DETAILS</p><h2>About you</h2></div></div>
           {profileLoading ? <p className="sync-status">Loading your profile…</p> : <form className="profile-form" onSubmit={saveProfile}>
             <label>Display name<input value={profileName} onChange={e => { setProfileName(e.target.value); setProfileMessage(''); }} maxLength={80} placeholder="Enter your name" required /></label>
             <label>Email address<input value={user?.email ?? ''} readOnly disabled /></label>
-            <p className="field-note">Your email is linked to your sign-in account and cannot be changed here.</p>
+            <label><span className="field-label"><Target size={14} /> Fitness goal</span><select value={fitnessGoal} onChange={e => setFitnessGoal(e.target.value)}><option value="improve_fitness">Improve overall fitness</option><option value="build_muscle">Build muscle</option><option value="build_strength">Build strength</option><option value="lose_weight">Lose weight</option></select></label>
+            <div className="profile-measurements">
+              <label><span className="field-label"><Ruler size={14} /> Height (cm)</span><input type="number" min="80" max="250" step="0.1" value={heightCm} onChange={e => setHeightCm(e.target.value)} placeholder="e.g. 175" /></label>
+              <label><span className="field-label"><Scale size={14} /> Weight (kg)</span><input type="number" min="20" max="350" step="0.1" value={weightKg} onChange={e => setWeightKg(e.target.value)} placeholder="e.g. 70" /></label>
+            </div>
+            <p className="field-note">Height and weight are optional. Add them only if you're comfortable sharing them.</p>
             {profileError && <p className="auth-error" role="alert">{profileError}</p>}
             {profileMessage && <p className="auth-message" role="status">{profileMessage}</p>}
-            <button className="primary wide" disabled={profileSaving || !profileName.trim()}>{profileSaving ? 'Saving…' : 'Save changes'} <Check size={17} /></button>
+            <button className="primary wide" disabled={profileSaving || !profileName.trim()}>{profileSaving ? 'Saving…' : 'Save profile'} <Check size={17} /></button>
           </form>}
         </section>
-        <p className="sync-status">Your profile details are private to your account.</p>
+        <section className="section profile-section">
+          <div className="section-head"><div><p className="eyebrow">YOUR ACTIVITY</p><h2>Training snapshot</h2></div></div>
+          <div className="profile-stats"><div><strong>{completedWorkoutDays}</strong><span>Days with activity</span></div><div><strong>{completed}</strong><span>Exercises checked</span></div><div><strong>4 weeks</strong><span>Programme length</span></div></div>
+          <p className="field-note">Activity counts are based on the workout progress currently synced to this account.</p>
+        </section>
+        <section className="section profile-section">
+          <div className="section-head"><div><p className="eyebrow">ACCOUNT SECURITY</p><h2>Change password</h2></div><LockKeyhole size={19} /></div>
+          <form className="profile-form" onSubmit={changePassword}>
+            <label>New password<input type="password" autoComplete="new-password" minLength={8} value={password} onChange={e => setPassword(e.target.value)} placeholder="At least 8 characters" required /></label>
+            <label>Confirm new password<input type="password" autoComplete="new-password" minLength={8} value={passwordConfirm} onChange={e => setPasswordConfirm(e.target.value)} placeholder="Enter it again" required /></label>
+            {securityError && <p className="auth-error" role="alert">{securityError}</p>}
+            {securityMessage && <p className="auth-message" role="status">{securityMessage}</p>}
+            <button className="secondary wide" disabled={passwordBusy || !password || !passwordConfirm}>{passwordBusy ? 'Updating…' : 'Update password'}</button>
+          </form>
+        </section>
+        <p className="sync-status">Your profile details are private to your account. Profile photos are visible through their image link.</p>
       </>}
       {tab === 'progress' && <>
         <p className="eyebrow">CONSISTENCY BUILDS STRENGTH</p><h1>Your work,<br /><em>measured.</em></h1>
