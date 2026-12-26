@@ -25,6 +25,26 @@ function AuthScreen() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [resending, setResending] = useState(false);
+  const emailRedirectTo = 'https://formforge-israe-azidors-projects.vercel.app';
+
+  async function resendConfirmation() {
+    if (!supabase || !email.trim()) {
+      setError('Enter the email address you used to create your account.');
+      return;
+    }
+    setResending(true);
+    setError('');
+    setMessage('');
+    const { error: resendError } = await supabase.auth.resend({
+      type: 'signup',
+      email: email.trim(),
+      options: { emailRedirectTo },
+    });
+    setResending(false);
+    if (resendError) setError(resendError.message);
+    else setMessage('A fresh confirmation email has been requested. Check your inbox and Spam folder.');
+  }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -37,7 +57,10 @@ function AuthScreen() {
         const { data, error: signUpError } = await supabase.auth.signUp({
           email: email.trim(),
           password,
-          options: { data: { display_name: displayName.trim() } },
+          options: {
+            data: { display_name: displayName.trim() },
+            emailRedirectTo,
+          },
         });
         if (signUpError) throw signUpError;
         if (!data.session) {
@@ -68,6 +91,7 @@ function AuthScreen() {
         <label>Password<input type="password" autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} value={password} onChange={e => setPassword(e.target.value)} placeholder="At least 8 characters" minLength={8} required /></label>
         {error && <p className="auth-error" role="alert">{error}</p>}
         {message && <p className="auth-message" role="status">{message}</p>}
+        {mode === 'signup' && message.toLowerCase().includes('confirmation') && <button type="button" className="text-btn" disabled={resending || busy} onClick={() => void resendConfirmation()}>{resending ? 'Sending…' : 'Resend confirmation email'}</button>}
         <button className="primary wide" disabled={busy}>{busy ? 'Please wait…' : mode === 'signup' ? 'Create account' : 'Sign in'} <ArrowRight size={17} /></button>
       </form>
       <p className="auth-switch">{mode === 'signup' ? 'Already have an account?' : 'New to FormForge?'} <button onClick={() => { setMode(mode === 'signup' ? 'signin' : 'signup'); setError(''); setMessage(''); }}>{mode === 'signup' ? 'Sign in' : 'Create an account'}</button></p>
