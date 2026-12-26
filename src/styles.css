@@ -323,3 +323,28 @@ button:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
 .routine-step{border-color:#2d3b31;background:#121a15;border-radius:11px}
 @media(min-width:600px){.technique-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.workout-card{padding:26px}.exercise-detail{margin-left:44px}}
 @media(max-width:420px){.workout-card{padding:17px}.exercise-detail{margin-left:0;padding:12px}.week-focus{padding:17px}.day-tabs{gap:6px}.day-tabs button{min-width:0}}
+
+/* Progress and profile visual system */
+.profile-card{background:linear-gradient(125deg,#263a2b,#17231b);border-color:#40533f;border-radius:19px;box-shadow:0 12px 34px #0002}
+.profile-avatar{border-radius:18px;box-shadow:0 5px 20px #c7f36b20}
+.profile-section{padding-top:4px}
+.profile-section .section-head h2{margin:8px 0 0}
+.profile-stats>div{background:linear-gradient(145deg,#1c2a20,#141d17);border-color:#2f3e32;border-radius:15px}
+.profile-stats strong{color:#f0f5ed}
+.profile-form input,.profile-form select{background:#111a14;border-color:#344438;min-height:46px}
+.profile-form label{font-size:11px;letter-spacing:.15px}
+.profile-form .primary,.profile-form .secondary{min-height:48px}
+.field-note{font-size:10px;line-height:1.7}
+.password-field>button{cursor:pointer}
+.hero:not(.home-feature){background:linear-gradient(140deg,#253a2b,#17221b);border-color:#3d513c;box-shadow:0 16px 40px #0002}
+.hero .big-number{font-size:76px;letter-spacing:-4px;text-shadow:0 8px 30px #c7f36b20}
+.history-row{padding:16px 2px}
+.history-mark{background:#293c23;border:1px solid #4a6238}
+.history-empty{background:linear-gradient(140deg,#1b2920,#141d17);border-color:#3c4c3c}
+.principle{border-bottom-color:#2a392f}
+nav{height:72px;border-color:#465744;background:rgba(18,28,21,.9);box-shadow:0 18px 55px #0009;backdrop-filter:blur(22px) saturate(1.35)}
+nav button{font-size:9px;letter-spacing:.3px;min-width:66px;transition:color .15s}
+nav button.active{color:var(--lime)}
+nav button.active svg{filter:drop-shadow(0 0 7px #c7f36b55)}
+.sync-status{background:#17231b;border-color:#2e3c31;color:#b5c1b6}
+@media(max-width:420px){.profile-stats>div{padding:12px 8px}.profile-stats strong{font-size:18px}.profile-stats span{font-size:9px}nav{bottom:12px;height:66px}}
