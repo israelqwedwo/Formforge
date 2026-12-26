@@ -184,6 +184,8 @@ export default function App() {
     try { return JSON.parse(localStorage.getItem(localKey) || '[]'); } catch { return []; }
   });
   const [syncMessage, setSyncMessage] = useState('');
+  const [workoutHistory, setWorkoutHistory] = useState<Array<{ id: string; week_number: number; day_key: string; completed_at: string | null; duration_seconds: number | null }>>([]);
+  const [trainingMessage, setTrainingMessage] = useState('');
 
   useEffect(() => {
     if (!restRunning || restSeconds <= 0) {
@@ -214,7 +216,7 @@ export default function App() {
   useEffect(() => {
     if (!supabase || !user) {
       if (!user) {
-        try { setDone(JSON.parse(localStorage.getItem(localKey) || '[]')); } catch { setDone([]); }
+        try { setDone(JSON.parse(localStorage.getItem(localKey) || '[]')); setSetReps(JSON.parse(localStorage.getItem('formforge-set-reps-v1') || '{}')); } catch { setDone([]); setSetReps({}); }
       }
       return;
     }
@@ -223,7 +225,7 @@ export default function App() {
       setSyncMessage('Syncing your progress…');
       const { data: sessions, error: sessionsError } = await supabase!
         .from('workout_sessions')
-        .select('id, day_key, week_number')
+        .select('id, day_key, week_number, status, completed_at, duration_seconds')
         .eq('user_id', user!.id)
         .eq('program_slug', programSlug);
       if (sessionsError) {
@@ -231,9 +233,11 @@ export default function App() {
         return;
       }
       const dayBySession = new Map((sessions ?? []).map(row => [row.id, { dayKey: row.day_key, weekNumber: row.week_number }]));
+      const completedSessions = (sessions ?? []).filter(row => row.status === 'completed').map(row => ({ id: row.id, week_number: row.week_number, day_key: row.day_key, completed_at: row.completed_at, duration_seconds: row.duration_seconds }));
+      if (active) setWorkoutHistory(completedSessions.sort((a, b) => new Date(b.completed_at ?? 0).getTime() - new Date(a.completed_at ?? 0).getTime()));
       const sessionIds = [...dayBySession.keys()];
       if (!sessionIds.length) {
-        if (active) { setDone([]); setSyncMessage('Progress sync is on.'); }
+        if (active) { setDone([]); setWorkoutHistory([]); setSyncMessage('Progress sync is on.'); }
         return;
       }
       const { data: sets, error: setsError } = await supabase!
@@ -415,10 +419,17 @@ export default function App() {
 
   async function toggleSet(item: string, setNumber: number) {
     const key = `${progressKey(week - 1, day, item)}:${setNumber}`;
+    if (!done.includes(key) && (!setReps[key] || Number(setReps[key]) <= 0)) {
+      setTrainingMessage('Enter the reps or seconds you completed before saving this set.');
+      return;
+    }
+    setTrainingMessage('');
     const shouldComplete = !done.includes(key);
     const next = shouldComplete ? [...done, key] : done.filter(value => value !== key);
     setDone(next);
     if (shouldComplete) { setRestSeconds(60); setRestRunning(true); }
+    localStorage.setItem(localKey, JSON.stringify(next));
+    localStorage.setItem('formforge-set-reps-v1', JSON.stringify(setReps));
     if (!user || !supabase) { localStorage.setItem(localKey, JSON.stringify(next)); localStorage.setItem('formforge-set-reps-v1', JSON.stringify(setReps)); return; }
     setSyncMessage('Saving your set…');
     try {
@@ -472,13 +483,14 @@ export default function App() {
           <div className="session-summary"><span>{current.items.length} movements</span><span>3 sets each</span><span>{current.minutes} min</span></div>
           {!workoutStarted ? <button className="primary wide" onClick={() => { setWorkoutStarted(true); setSessionStartedAt(Date.now()); setExpandedExercise(current.items[0]); }}>Start this workout <ArrowRight size={17} /></button> : <div className="session-live"><span className="live-dot"/> WORKOUT IN PROGRESS <button className="text-btn" onClick={() => { setWorkoutStarted(false); setExpandedExercise(null); }}>Exit session</button></div>}
           {restSeconds > 0 && <div className="rest-timer"><div><span className="eyebrow">RECOVERY TIME</span><strong>{String(Math.floor(restSeconds / 60)).padStart(2, '0')}:{String(restSeconds % 60).padStart(2, '0')}</strong></div><div><button className="secondary" onClick={() => { setRestSeconds(60); setRestRunning(true); }}>+60 sec</button><button className="text-btn" onClick={() => { setRestSeconds(0); setRestRunning(false); }}>Skip rest</button></div></div>}
+          {trainingMessage && <p className="auth-error" role="alert">{trainingMessage}</p>}
           {current.items.map((item, i) => {
             const checked = [1,2,3].every(setNumber => done.includes(`${progressKey(week - 1, day, item)}:${setNumber}`));
             const guide = exerciseGuides[item] ?? { target: '3 sets · controlled reps', coaching: 'Move with control and breathe steadily throughout the movement.', easier: 'Reduce the range or use a supported variation.' };
             const isExpanded = expandedExercise === item;
             return <div className={'exercise-panel ' + (checked ? 'exercise-done' : '')} key={item}>
               <button className="exercise" onClick={() => setExpandedExercise(isExpanded ? null : item)} aria-expanded={isExpanded}><span className={'check ' + (checked ? 'checked' : '')}>{checked ? <Check size={15} /> : i + 1}</span><span>{item}<small>{guide.target}</small></span><span className="exercise-chevron">{isExpanded ? '−' : '+'}</span></button>
-              {isExpanded && <div className="exercise-detail"><p>{guide.coaching}</p><div><b>Make it easier</b><span>{guide.easier}</span></div><div className="set-tracker"><span className="eyebrow">LOG YOUR SETS · REPS OR SECONDS</span>{[1,2,3].map(setNumber => { const setKey = `${progressKey(week - 1, day, item)}:${setNumber}`; const setChecked = done.includes(setKey); return <div className="set-entry" key={setNumber}><label>SET 0{setNumber}<input aria-label={`Set ${setNumber} reps or seconds for ${item}`} type="number" min="0" inputMode="numeric" value={setReps[setKey] ?? ''} onChange={event => setSetReps(current => ({ ...current, [setKey]: event.target.value }))} placeholder="0" /></label><button className={'set-chip ' + (setChecked ? 'set-complete' : '')} onClick={() => void toggleSet(item,setNumber)}><span>{setChecked ? '✓ DONE' : 'COMPLETE SET'}</span><small>{setChecked ? 'Tap to undo' : 'Save this set'}</small></button></div>; })}</div></div>}
+              {isExpanded && <div className="exercise-detail"><p>{guide.coaching}</p><div><b>Make it easier</b><span>{guide.easier}</span></div><div className="set-tracker"><span className="eyebrow">LOG YOUR SETS · REPS OR SECONDS</span>{[1,2,3].map(setNumber => { const setKey = `${progressKey(week - 1, day, item)}:${setNumber}`; const setChecked = done.includes(setKey); return <div className="set-entry" key={setNumber}><label>SET 0{setNumber}<input aria-label={`Set ${setNumber} reps or seconds for ${item}`} type="number" min="0" inputMode="numeric" value={setReps[setKey] ?? ''} onChange={event => setSetReps(current => { const next = { ...current, [setKey]: event.target.value }; localStorage.setItem('formforge-set-reps-v1', JSON.stringify(next)); return next; })} placeholder="0" /></label><button className={'set-chip ' + (setChecked ? 'set-complete' : '')} onClick={() => void toggleSet(item,setNumber)}><span>{setChecked ? '✓ DONE' : 'COMPLETE SET'}</span><small>{setChecked ? 'Tap to undo' : 'Save this set'}</small></button></div>; })}</div></div>}
             </div>;
           })}
           <p className="hint">Quality comes before quantity. Rest 60–90 seconds between sets. Stop if you feel pain, dizziness or unusual discomfort.</p>
@@ -535,6 +547,7 @@ export default function App() {
         {syncMessage && <p className="sync-status" role="status">{syncMessage}</p>}
         {!user && isSupabaseConfigured && <p className="sync-status">Sign in to sync progress across devices.</p>}
         {!isSupabaseConfigured && <p className="sync-status">Guest mode: progress stays on this device until account sync is configured.</p>}
+        <section className="section"><div className="section-head"><div><p className="eyebrow">YOUR JOURNEY</p><h2>Workout history</h2></div><span className="tag">{workoutHistory.length} SESSIONS</span></div>{workoutHistory.length ? <div className="history-list">{workoutHistory.slice(0, 12).map(session => { const dayIndex = Number(session.day_key.replace('day-', '')) - 1; const title = days[dayIndex]?.name ?? 'Training session'; const date = session.completed_at ? new Date(session.completed_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : 'Date unavailable'; const duration = session.duration_seconds ? `${Math.max(1, Math.round(session.duration_seconds / 60))} min` : 'Duration not recorded'; return <div className="history-row" key={session.id}><span className="history-mark"><Check size={15} /></span><div><b>{title}</b><small>Week {session.week_number} · {date}</small></div><span className="history-duration">{duration}</span></div>; })}</div> : <div className="history-empty"><b>Your training story starts here.</b><p>Finish a workout and it will appear here with its date and duration.</p><button className="text-btn" onClick={() => setTab('plan')}>Choose a workout <ArrowRight size={14} /></button></div>}</section>
         <section className="section"><h2>Training principles</h2><div className="principle"><Flame /><span><b>Start manageable</b><small>Build a repeatable habit before adding volume.</small></span></div><div className="principle"><Dumbbell /><span><b>Prioritise form</b><small>Use easier variations whenever technique slips.</small></span></div><div className="principle"><TrendingUp /><span><b>Progress gradually</b><small>Add reps or difficulty only when ready.</small></span></div></section>
       </>}
     </main>
