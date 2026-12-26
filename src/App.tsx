@@ -334,13 +334,16 @@ export default function App() {
     setPasswordBusy(true);
     setSecurityError('');
     setSecurityMessage('');
-    const { error } = await supabase.auth.updateUser({ password });
-    setPasswordBusy(false);
-    if (error) setSecurityError(error.message);
-    else {
+    try {
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) throw error;
       setPassword('');
       setPasswordConfirm('');
       setSecurityMessage('Your password has been changed.');
+    } catch {
+      setSecurityError('Your password could not be updated. Check your connection and try again.');
+    } finally {
+      setPasswordBusy(false);
     }
   }
 
