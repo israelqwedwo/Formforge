@@ -15,6 +15,15 @@ const days = [
 const localKey = 'formforge-completed-v2';
 const programSlug = 'formforge-four-week-bodyweight';
 const exerciseKey = (name: string) => name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+function weeklyPrescription(target: string, weekNumber: number): string {
+  const bump = Math.min(weekNumber - 1, 2);
+  const range = target.match(/(\\d+)[–-](\\d+)( reps| sec)/);
+  if (range) return `${Number(range[1]) + bump}–${Number(range[2]) + bump * (range[3] === ' sec' ? 5 : 2)}${range[3]}`;
+  const eachSide = target.match(/(\\d+) each side/);
+  if (eachSide) return `${Number(eachSide[1]) + bump} each side`;
+  return target;
+}
 const progressKey = (weekIndex: number, dayIndex: number, name: string) => `${weekIndex}:${dayIndex}:${exerciseKey(name)}`;
 
 const exerciseGuides: Record<string, { target: string; coaching: string; easier: string }> = {
@@ -486,7 +495,8 @@ export default function App() {
           {trainingMessage && <p className="auth-error" role="alert">{trainingMessage}</p>}
           {current.items.map((item, i) => {
             const checked = [1,2,3].every(setNumber => done.includes(`${progressKey(week - 1, day, item)}:${setNumber}`));
-            const guide = exerciseGuides[item] ?? { target: '3 sets · controlled reps', coaching: 'Move with control and breathe steadily throughout the movement.', easier: 'Reduce the range or use a supported variation.' };
+            const baseGuide = exerciseGuides[item] ?? { target: '3 sets · controlled reps', coaching: 'Move with control and breathe steadily throughout the movement.', easier: 'Reduce the range or use a supported variation.' };
+            const guide = { ...baseGuide, target: `3 sets · ${weeklyPrescription(baseGuide.target.replace(/^3 sets · /, ''), week)}`, coaching: week === 4 ? `${baseGuide.coaching} This week, use a slower lowering phase and finish every rep with control.` : baseGuide.coaching };
             const isExpanded = expandedExercise === item;
             return <div className={'exercise-panel ' + (checked ? 'exercise-done' : '')} key={item}>
               <button className="exercise" onClick={() => setExpandedExercise(isExpanded ? null : item)} aria-expanded={isExpanded}><span className={'check ' + (checked ? 'checked' : '')}>{checked ? <Check size={15} /> : i + 1}</span><span>{item}<small>{guide.target}</small></span><span className="exercise-chevron">{isExpanded ? '−' : '+'}</span></button>
