@@ -717,7 +717,7 @@ export default function App() {
   }
 
   function skipGuidedExercise() {
-    setRestSeconds(0); setRestRunning(false);
+    setRestSeconds(0); setRestRunning(false); setPlayerSetStarted(false); setPreStartCountdown(0);
     if (playerExerciseIndex < activeItems.length - 1) {
       const nextIndex = playerExerciseIndex + 1;
       setPlayerExerciseIndex(nextIndex); setPlayerSetNumber(1);
