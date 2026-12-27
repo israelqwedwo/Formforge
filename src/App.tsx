@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { User } from '@supabase/supabase-js';
-import { BookOpen, Activity, ArrowRight, Bookmark, Camera, Check, CalendarDays, ChevronLeft, Clock3, Dumbbell, Eye, EyeOff, Flame, Home, LockKeyhole, LogOut, Ruler, Scale, Search, Sparkles, Target, TrendingUp, UserRound } from 'lucide-react';
+import { BookOpen, Activity, ArrowRight, Bookmark, Camera, Check, CalendarDays, ChevronLeft, Clock3, Dumbbell, Eye, EyeOff, Flame, Home, LockKeyhole, LogOut, Ruler, Scale, Search, Sparkles, Target, TrendingUp, UserRound, Volume2, VolumeX } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 
 const days = [
@@ -24,6 +24,18 @@ const exerciseVisuals: Record<string, { start?: string; peak?: string; main?: st
   'Glute bridges': { start: 'glute-bridge-start.webp', peak: 'glute-bridge-peak.webp' },
   'Dead bug': { start: 'dead-bug-start.webp', peak: 'dead-bug-peak.webp' },
   'Mountain climbers': { start: 'mountain-climbers-start.webp', peak: 'mountain-climbers-peak.webp' },
+};
+
+const exerciseAnimations: Record<string, string> = {
+  'Push-ups': 'push-up',
+  'Pike push-ups': 'pike-push-up',
+  'Forearm plank': 'forearm-plank',
+  'Superman hold': 'superman-hold',
+  'Bird dog': 'bird-dog',
+  'Bodyweight squats': 'bodyweight-squat',
+  'Reverse lunges': 'reverse-lunge',
+  'Glute bridges': 'glute-bridge',
+  'Mountain climbers': 'mountain-climber',
 };
 
 const exerciseTechnique: Record<string, { setup: string; breathe: string; watch: string }> = {
@@ -309,6 +321,7 @@ export default function App() {
   const [playerPaused, setPlayerPaused] = useState(false);
   const [playerCountdown, setPlayerCountdown] = useState(0);
   const [playerTimerStarted, setPlayerTimerStarted] = useState(false);
+  const [voiceEnabled, setVoiceEnabled] = useState(() => localStorage.getItem('formforge-voice-coach-v1') !== 'false');
 
   const [expandedExercise, setExpandedExercise] = useState<string | null>(null);
   const [setReps, setSetReps] = useState<Record<string, string>>({});
@@ -329,6 +342,28 @@ export default function App() {
   const [routineChecks, setRoutineChecks] = useState<Record<string, boolean>>(() => {
     try { return JSON.parse(localStorage.getItem('formforge-routine-checks-v1') || '{}'); } catch { return {}; }
   });
+
+  function speakCoach(message: string) {
+    if (!voiceEnabled || typeof window === 'undefined' || !('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(message);
+    utterance.rate = 0.94;
+    utterance.pitch = 1;
+    utterance.volume = 1;
+    const voices = window.speechSynthesis.getVoices();
+    const preferredVoice = voices.find(voice => voice.lang.toLowerCase() === 'en-gh')
+      ?? voices.find(voice => voice.lang.toLowerCase() === 'en-gb')
+      ?? voices.find(voice => voice.lang.toLowerCase().startsWith('en-'));
+    if (preferredVoice) utterance.voice = preferredVoice;
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function toggleVoiceCoach() {
+    const next = !voiceEnabled;
+    setVoiceEnabled(next);
+    localStorage.setItem('formforge-voice-coach-v1', String(next));
+    if (!next && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+  }
 
   useEffect(() => {
     if (!restRunning || restSeconds <= 0) {
@@ -583,6 +618,29 @@ export default function App() {
     : [0, 1, 2, 3, 4];
   // Shorter sessions prioritise three movements instead of rushing all four.
   const activeItems = current.items.slice(0, sessionLengthMinutes <= 20 ? 3 : current.items.length);
+
+  useEffect(() => {
+    if (!playerActive || !voiceEnabled) return;
+    const movement = activeItems[playerExerciseIndex];
+    if (playerStage === 'ready') speakCoach(`Welcome to ${current.name}. Your workout is ready. Let's begin when you're comfortable.`);
+    else if (playerStage === 'exercise' && movement) {
+      const guide = exerciseGuides[movement];
+      speakCoach(`${movement}. Set ${playerSetNumber} of 3. ${guide?.coaching ?? 'Move with control and breathe steadily.'}`);
+    } else if (playerStage === 'rest') speakCoach(`Well done. Take a moment to recover. ${restSeconds > 0 ? 'Your rest timer is running.' : 'Get ready for the next set.'}`);
+    else if (playerStage === 'celebration' && movement) speakCoach(`Brilliant work. You completed all three sets of ${movement}. You are making progress. Take a well-earned rest.`);
+    else if (playerStage === 'complete') speakCoach('Workout complete. You showed up for yourself today. Take a moment to be proud of your effort.');
+  }, [playerActive, playerStage, playerExerciseIndex, playerSetNumber, voiceEnabled]);
+
+  useEffect(() => {
+    if (!playerActive || !voiceEnabled || playerStage !== 'exercise' || !playerTimerStarted || playerCountdown < 1 || playerCountdown > 3) return;
+    speakCoach(String(playerCountdown));
+  }, [playerActive, voiceEnabled, playerStage, playerTimerStarted, playerCountdown]);
+
+  useEffect(() => {
+    if (!playerActive || !voiceEnabled || playerStage !== 'rest' || !restRunning || restSeconds !== 10) return;
+    speakCoach('Ten seconds remaining. Get ready for your next set.');
+  }, [playerActive, voiceEnabled, playerStage, restRunning, restSeconds]);
+
   const completed = useMemo(() => new Set(done.map(key => key.split(':').slice(0,3).join(':'))).size, [done]);
   const completedWorkoutDays = useMemo(() => new Set(done.map(key => key.split(':').slice(0,2).join(':'))).size, [done]);
   const weeklySessionCount = useMemo(() => {
@@ -745,14 +803,14 @@ export default function App() {
     </header>
     <main>
       {playerActive && <section className="guided-player" aria-label="Guided workout">
-        <div className="guided-topbar"><button onClick={() => { setPlayerActive(false); setWorkoutStarted(false); setSessionStartedAt(null); }}>← Exit</button><span className="guided-live-label">FORMFORGE · LIVE SESSION</span><div className="guided-elapsed"><small>WORKOUT TIME</small><strong>{String(Math.floor(sessionElapsedSeconds/60)).padStart(2,'0')}:{String(sessionElapsedSeconds%60).padStart(2,'0')}</strong></div></div>
+        <div className="guided-topbar"><button onClick={() => { setPlayerActive(false); setWorkoutStarted(false); setSessionStartedAt(null); if ('speechSynthesis' in window) window.speechSynthesis.cancel(); }}>← Exit</button><span className="guided-live-label">FORMFORGE · LIVE SESSION</span><button type="button" className={`guided-voice-toggle ${voiceEnabled ? 'voice-on' : ''}`} onClick={toggleVoiceCoach} aria-label={voiceEnabled ? 'Turn voice coach off' : 'Turn voice coach on'} title={voiceEnabled ? 'Voice coach on' : 'Voice coach off'}>{voiceEnabled ? <Volume2 size={16}/> : <VolumeX size={16}/>}<span>{voiceEnabled ? 'VOICE ON' : 'VOICE OFF'}</span></button><div className="guided-elapsed"><small>WORKOUT TIME</small><strong>{String(Math.floor(sessionElapsedSeconds/60)).padStart(2,'0')}:{String(sessionElapsedSeconds%60).padStart(2,'0')}</strong></div></div>
         <div className="guided-progress"><span style={{width:playerStage==='complete'?'100%':`${Math.round(((playerExerciseIndex+(playerSetNumber-1)/3)/activeItems.length)*100)}%`}}/></div>
         {playerStage==='ready' ? <div className="guided-center"><p className="eyebrow">YOUR SESSION IS READY</p><h1>{current.name}</h1><p>{activeItems.length} movements · 3 sets each · around {displayedSessionMinutes} minutes. We’ll guide you one step at a time.</p><div className="guided-ready-list">{activeItems.map((name,index)=><div key={name}><span>0{index+1}</span><b>{name}</b><small>{(exerciseGuides[name]?.target??'3 sets').replace(/^3 sets · /,'')}</small></div>)}</div><button className="primary wide" onClick={beginGuidedExercise}>Let’s start <ArrowRight size={18}/></button></div>
         : playerStage==='complete' ? <div className="guided-center"><p className="eyebrow">SESSION COMPLETE</p><div className="guided-count">✓</div><h1>That’s the work.</h1><p>You completed this session. Take a moment to cool down.</p><button className="primary wide" onClick={()=>void finishWorkout()}>Save workout & review <ArrowRight size={18}/></button></div>
         : playerStage==='celebration' ? <div className="guided-center guided-celebration"><div className="celebration-sparkles" aria-hidden="true"><span>✦</span><span>✧</span><span>✦</span><span>✧</span><span>✦</span></div><div className="celebration-medal"><span>✓</span></div><p className="eyebrow">MOVEMENT COMPLETE</p><h1>Brilliant work!</h1><p>You finished all 3 sets of <strong>{activeItems[playerExerciseIndex]}</strong>. Every rep is progress. Take a breath — you earned this.</p><div className="celebration-reward"><span>+1</span><div><strong>Movement mastered</strong><small>One more step towards your goal</small></div></div><button className="primary wide" onClick={()=>{if(playerExerciseIndex===activeItems.length-1){setPlayerStage('complete');}else{setPlayerStage('rest');setRestSeconds(60);setRestRunning(true);}}}>{playerExerciseIndex===activeItems.length-1?'Finish workout':'Take a 60-second rest'} <ArrowRight size={18}/></button></div>
         : playerStage==='rest' ? <div className="guided-center"><p className="eyebrow">RECOVERY</p><h1>Catch your breath.</h1><div className="guided-count">{String(Math.floor(restSeconds/60)).padStart(2,'0')}:{String(restSeconds%60).padStart(2,'0')}</div><p>Next: {activeItems[playerExerciseIndex]} · Set {playerSetNumber<3?playerSetNumber+1:'next movement'}</p><div className="guided-actions"><button className="secondary" onClick={()=>setRestRunning(v=>!v)}>{restRunning?'Pause rest':'Resume rest'}</button><button className="secondary" onClick={()=>{setRestSeconds(v=>v+30);setRestRunning(true);}}>+30 sec</button><button className="primary" onClick={()=>{setRestSeconds(0);setRestRunning(false);}}>Skip rest</button></div></div>
         : <div className="guided-exercise"><div className="guided-meta"><span>EXERCISE {playerExerciseIndex+1} OF {activeItems.length}</span><span>SET {playerSetNumber} OF 3</span></div><h1>{activeItems[playerExerciseIndex]}</h1>
-          {exerciseVisuals[activeItems[playerExerciseIndex]] && <div className="guided-visual">{exerciseVisuals[activeItems[playerExerciseIndex]].main ? <img src={`https://raw.githubusercontent.com/RepDB/exercise-dataset/main/images/flat/${exerciseVisuals[activeItems[playerExerciseIndex]].main}`} alt="Movement reference"/> : <><img src={`https://raw.githubusercontent.com/RepDB/exercise-dataset/main/images/flat/${exerciseVisuals[activeItems[playerExerciseIndex]].start}`} alt="Starting position"/><img src={`https://raw.githubusercontent.com/RepDB/exercise-dataset/main/images/flat/${exerciseVisuals[activeItems[playerExerciseIndex]].peak}`} alt="Finishing position"/></>}</div>}
+          {exerciseAnimations[activeItems[playerExerciseIndex]] ? <div className="guided-visual guided-animated-visual"><img src={`https://raw.githubusercontent.com/laurentwu/open-exercises-dataset/main/media/${exerciseAnimations[activeItems[playerExerciseIndex]]}.webp`} alt={`${activeItems[playerExerciseIndex]} animated movement demonstration`} /><span>ANIMATED MOVEMENT GUIDE</span></div> : exerciseVisuals[activeItems[playerExerciseIndex]] && <div className="guided-visual">{exerciseVisuals[activeItems[playerExerciseIndex]].main ? <img src={`https://raw.githubusercontent.com/RepDB/exercise-dataset/main/images/flat/${exerciseVisuals[activeItems[playerExerciseIndex]].main}`} alt="Movement reference"/> : <><img src={`https://raw.githubusercontent.com/RepDB/exercise-dataset/main/images/flat/${exerciseVisuals[activeItems[playerExerciseIndex]].start}`} alt="Starting position"/><img src={`https://raw.githubusercontent.com/RepDB/exercise-dataset/main/images/flat/${exerciseVisuals[activeItems[playerExerciseIndex]].peak}`} alt="Finishing position"/></>}</div>}
           <div className="guided-target"><strong>{(exerciseGuides[activeItems[playerExerciseIndex]]?.target??'3 sets · 8–12 reps').replace(/^3 sets · /,'')}</strong><small>TARGET</small></div>
           {playerCountdown>0 ? <div className="guided-countdown"><strong>{playerCountdown}</strong><small>SECONDS</small></div> : <div className="guided-reps"><strong>Complete your reps</strong><span>Move with control, then mark this set complete.</span></div>}
           <p className="guided-coaching">{exerciseGuides[activeItems[playerExerciseIndex]]?.coaching}</p>
@@ -811,7 +869,7 @@ export default function App() {
             const isExpanded = expandedExercise === item;
             return <div className={'exercise-panel ' + (checked ? 'exercise-done' : '')} key={item}>
               <button className="exercise" onClick={() => setExpandedExercise(isExpanded ? null : item)} aria-expanded={isExpanded}><span className={'check ' + (checked ? 'checked' : '')}>{checked ? <Check size={15} /> : i + 1}</span><span>{item}<small>{guide.target}</small></span><span className="exercise-chevron">{isExpanded ? '−' : '+'}</span></button>
-              {isExpanded && <div className="exercise-detail">{exerciseVisuals[item] && <div className="exercise-visual"><div className="exercise-visual-heading"><span className="eyebrow">MOVEMENT REFERENCE</span><span>{exerciseVisuals[item].main ? 'Hold position' : 'Start → finish'}</span></div><div className="exercise-visual-poses">{exerciseVisuals[item].main ? <figure><img src={`https://raw.githubusercontent.com/RepDB/exercise-dataset/main/images/flat/${exerciseVisuals[item].main}`} alt={`${item} reference position`} loading="lazy" decoding="async" /><figcaption>HOLD POSITION</figcaption></figure> : <><figure><img src={`https://raw.githubusercontent.com/RepDB/exercise-dataset/main/images/flat/${exerciseVisuals[item].start}`} alt={`${item} starting position`} loading="lazy" decoding="async" /><figcaption>START</figcaption></figure><figure><img src={`https://raw.githubusercontent.com/RepDB/exercise-dataset/main/images/flat/${exerciseVisuals[item].peak}`} alt={`${item} finishing position`} loading="lazy" decoding="async" /><figcaption>FINISH</figcaption></figure></>}</div><a className="exercise-visual-credit" href="https://repdb.co/" target="_blank" rel="noreferrer">Exercise data by RepDB (repdb.co)</a></div>}<p>{guide.coaching}</p><div><b>Make it easier</b><span>{guide.easier}</span></div><div className="technique-grid">{(() => { const detail = exerciseTechnique[item]; return detail ? <><div><b>SET UP</b><span>{detail.setup}</span></div><div><b>BREATHING</b><span>{detail.breathe}</span></div><div><b>COMMON MISTAKES</b><span>{detail.watch}</span></div></> : null; })()}</div><div className="set-tracker"><span className="eyebrow">LOG YOUR SETS · REPS OR SECONDS</span>{[1,2,3].map(setNumber => { const setKey = `${progressKey(week - 1, day, item)}:${setNumber}`; const setChecked = done.includes(setKey); return <div className="set-entry" key={setNumber}><label>SET 0{setNumber}<input aria-label={`Set ${setNumber} reps or seconds for ${item}`} type="number" min="0" inputMode="numeric" value={setReps[setKey] ?? ''} onChange={event => setSetReps(current => { const next = { ...current, [setKey]: event.target.value }; localStorage.setItem('formforge-set-reps-v1', JSON.stringify(next)); return next; })} placeholder="0" /></label><button className={'set-chip ' + (setChecked ? 'set-complete' : '')} onClick={() => void toggleSet(item,setNumber)}><span>{setChecked ? '✓ DONE' : 'COMPLETE SET'}</span><small>{setChecked ? 'Tap to undo' : 'Save this set'}</small></button></div>; })}</div></div>}
+              {isExpanded && <div className="exercise-detail">{exerciseAnimations[item] ? <div className="exercise-motion-preview"><img src={`https://raw.githubusercontent.com/laurentwu/open-exercises-dataset/main/media/${exerciseAnimations[item]}.webp`} alt={`${item} animated movement demonstration`} loading="lazy"/><span>ANIMATED MOVEMENT GUIDE</span></div> : exerciseVisuals[item] && <div className="exercise-visual"><div className="exercise-visual-heading"><span className="eyebrow">MOVEMENT REFERENCE</span><span>{exerciseVisuals[item].main ? 'Hold position' : 'Start → finish'}</span></div><div className="exercise-visual-poses">{exerciseVisuals[item].main ? <figure><img src={`https://raw.githubusercontent.com/RepDB/exercise-dataset/main/images/flat/${exerciseVisuals[item].main}`} alt={`${item} reference position`} loading="lazy" decoding="async" /><figcaption>HOLD POSITION</figcaption></figure> : <><figure><img src={`https://raw.githubusercontent.com/RepDB/exercise-dataset/main/images/flat/${exerciseVisuals[item].start}`} alt={`${item} starting position`} loading="lazy" decoding="async" /><figcaption>START</figcaption></figure><figure><img src={`https://raw.githubusercontent.com/RepDB/exercise-dataset/main/images/flat/${exerciseVisuals[item].peak}`} alt={`${item} finishing position`} loading="lazy" decoding="async" /><figcaption>FINISH</figcaption></figure></>}</div><a className="exercise-visual-credit" href="https://repdb.co/" target="_blank" rel="noreferrer">Exercise data by RepDB (repdb.co)</a></div>}<p>{guide.coaching}</p><div><b>Make it easier</b><span>{guide.easier}</span></div><div className="technique-grid">{(() => { const detail = exerciseTechnique[item]; return detail ? <><div><b>SET UP</b><span>{detail.setup}</span></div><div><b>BREATHING</b><span>{detail.breathe}</span></div><div><b>COMMON MISTAKES</b><span>{detail.watch}</span></div></> : null; })()}</div><div className="set-tracker"><span className="eyebrow">LOG YOUR SETS · REPS OR SECONDS</span>{[1,2,3].map(setNumber => { const setKey = `${progressKey(week - 1, day, item)}:${setNumber}`; const setChecked = done.includes(setKey); return <div className="set-entry" key={setNumber}><label>SET 0{setNumber}<input aria-label={`Set ${setNumber} reps or seconds for ${item}`} type="number" min="0" inputMode="numeric" value={setReps[setKey] ?? ''} onChange={event => setSetReps(current => { const next = { ...current, [setKey]: event.target.value }; localStorage.setItem('formforge-set-reps-v1', JSON.stringify(next)); return next; })} placeholder="0" /></label><button className={'set-chip ' + (setChecked ? 'set-complete' : '')} onClick={() => void toggleSet(item,setNumber)}><span>{setChecked ? '✓ DONE' : 'COMPLETE SET'}</span><small>{setChecked ? 'Tap to undo' : 'Save this set'}</small></button></div>; })}</div></div>}
             </div>;
           })}
           <p className="hint">Quality comes before quantity. Rest 60–90 seconds between sets. Stop if you feel pain, dizziness or unusual discomfort.</p>
@@ -889,7 +947,7 @@ export default function App() {
         <section className="section"><h2>Training principles</h2><div className="principle"><Flame /><span><b>Start manageable</b><small>Build a repeatable habit before adding volume.</small></span></div><div className="principle"><Dumbbell /><span><b>Prioritise form</b><small>Use easier variations whenever technique slips.</small></span></div><div className="principle"><TrendingUp /><span><b>Progress gradually</b><small>Add reps or difficulty only when ready.</small></span></div></section>
       </>}
     </main>
-    <footer className="app-credits">Exercise data by <a href="https://repdb.co/" target="_blank" rel="noreferrer">RepDB (repdb.co)</a></footer>
+    <footer className="app-credits">Exercise data by <a href="https://repdb.co/" target="_blank" rel="noreferrer">RepDB (repdb.co)</a><br/>Animated exercise media: <a href="https://github.com/laurentwu/open-exercises-dataset" target="_blank" rel="noreferrer">Open Exercises Dataset</a> by Laurent Wu, licensed CC BY 4.0. <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">License</a>.</footer>
     <nav><button className={tab === 'home' ? 'active' : ''} onClick={() => setTab('home')}><Home/><span>Home</span></button><button className={tab === 'discover' ? 'active' : ''} onClick={() => setTab('discover')}><Search/><span>Discover</span></button><button className={tab === 'plan' ? 'active' : ''} onClick={() => setTab('plan')}><Dumbbell/><span>Train</span></button><button className={tab === 'progress' ? 'active' : ''} onClick={() => setTab('progress')}><TrendingUp/><span>Progress</span></button><button className={tab === 'profile' ? 'active' : ''} onClick={() => setTab('profile')}><UserRound/><span>Profile</span></button></nav>
   </div>;
 }
