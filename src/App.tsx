@@ -762,7 +762,7 @@ export default function App() {
 
   useEffect(() => {
     const step = playerStage === 'warmup' ? warmupSteps[playerWarmupIndex] : playerStage === 'cooldown' ? cooldownSteps[playerCooldownIndex] : null;
-    const durationMatch = step?.duration.match(/(\\d+)\\s*sec/i);
+    const durationMatch = step?.duration.match(/(\d+)\s*sec/i);
     const seconds = durationMatch ? Number(durationMatch[1]) * (/each/i.test(step?.duration ?? '') ? 2 : 1) : 0;
     setRoutineTimerSeconds(seconds);
     setRoutineTimerRunning(seconds > 0);
