@@ -627,7 +627,8 @@ export default function App() {
     setSetReps(next); localStorage.setItem('formforge-set-reps-v1', JSON.stringify(next));
     if (!done.includes(key)) await toggleSet(item, playerSetNumber, String(reps));
     setPlayerTimerStarted(false);
-    if (playerSetNumber === 3) { setPlayerStage('celebration'); setRestSeconds(0); setRestRunning(false); }\n    else { setPlayerStage('rest'); setRestSeconds(60); setRestRunning(true); }
+    if (playerSetNumber === 3) { setPlayerStage('celebration'); setRestSeconds(0); setRestRunning(false); }
+    else { setPlayerStage('rest'); setRestSeconds(60); setRestRunning(true); }
   }
 
   function skipGuidedExercise() {
