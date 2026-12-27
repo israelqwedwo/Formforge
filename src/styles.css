@@ -924,3 +924,61 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  .discover-card-image{height:220px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+
+/* Home dashboard — editorial, personal, progress-led */
+.home-welcome{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:4px 0 26px}
+.home-welcome h1{font-size:clamp(30px,5.5vw,46px);line-height:1.06;letter-spacing:-.06em;margin:9px 0 7px}
+.home-welcome>div>p:last-child{font-size:12px;color:#aab8ac;margin:0}
+.home-profile-shortcut{width:48px;height:48px;flex:0 0 48px;border:1px solid #72876b66;border-radius:17px;background:linear-gradient(145deg,#26392b,#17231b);color:var(--lime);font-size:17px;font-weight:800;display:grid;place-items:center}
+.home-feature{margin:0 0 18px;min-height:410px}
+.home-feature-content{min-height:410px}
+.home-feature-content .hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.home-week-card{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:23px;border:1px solid var(--line-strong);border-radius:22px;background:radial-gradient(ellipse at 0 100%,#a8d85c16,transparent 55%),linear-gradient(145deg,#1c2a20,#121b15);margin:18px 0}
+.home-week-copy{min-width:0;max-width:510px}
+.home-week-copy h2{font-size:clamp(20px,3.5vw,27px);letter-spacing:-.045em;line-height:1.1;margin:10px 0}
+.home-week-copy>p:not(.eyebrow){font-size:11px;line-height:1.7;color:#aab8ac;margin:0 0 9px}
+.home-week-copy .text-btn{padding-left:0;color:var(--lime)}
+.home-week-ring{width:100px;height:100px;flex:0 0 100px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;isolation:isolate}
+.home-week-ring:before{content:"";position:absolute;inset:7px;border-radius:50%;background:#142019;z-index:-1}
+.home-week-ring strong{font-size:25px;letter-spacing:-1px}
+.home-week-ring span{font:8px 'DM Mono';letter-spacing:1px;color:#9eada1;margin-top:3px}
+.home-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 34px}
+.home-metrics>div{min-width:0;padding:15px 14px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#1b291f,#121a15);display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+.home-metric-icon{width:29px;height:29px;display:grid;place-items:center;border-radius:10px;background:#c4f36b17;color:var(--lime)}
+.home-metrics strong{font-size:clamp(20px,3vw,27px);line-height:1.1;letter-spacing:-1px}
+.home-metrics strong i{font-style:normal;font-size:10px;color:#9eada1;letter-spacing:0}
+.home-metrics small{font-size:9px;color:#9eada1;line-height:1.4}
+.home-schedule{margin-top:40px}
+.home-schedule-list{border:1px solid var(--line);border-radius:20px;background:#141e17;overflow:hidden}
+.home-schedule-item{display:flex;align-items:center;gap:13px;width:100%;min-height:76px;padding:13px 16px;text-align:left;color:#eff5ed;border-bottom:1px solid var(--line);background:transparent;transition:background .2s}
+.home-schedule-item:last-child{border-bottom:0}
+.home-schedule-item:hover{background:#1c2b20}
+.home-schedule-index{width:36px;height:36px;flex:0 0 36px;border-radius:12px;background:#c4f36b16;color:var(--lime);display:grid;place-items:center;font:11px 'DM Mono'}
+.home-schedule-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}
+.home-schedule-copy b{font-size:12px}
+.home-schedule-copy small{font-size:10px;color:#99a99c}
+.home-schedule-time{font:9px 'DM Mono';letter-spacing:.4px;color:#c6d5c6;white-space:nowrap}
+.home-schedule-item>svg{color:#7d927d}
+.home-bottom-prompt{margin:42px 0 14px;padding:26px 24px;border:1px solid #526c4866;border-radius:22px;background:radial-gradient(ellipse at 100% 0,#c4f36b16,transparent 55%),#152019}
+.home-bottom-prompt h2{font-size:clamp(24px,4vw,34px);line-height:1.12;letter-spacing:-.055em;margin:12px 0}
+.home-bottom-prompt h2 em{font-style:normal;color:var(--lime)}
+.home-bottom-prompt>p{font-size:11px;line-height:1.75;color:#a6b5a8;margin:0;max-width:420px}
+@media(max-width:640px){
+ .home-welcome{margin-bottom:21px}
+ .home-welcome h1{font-size:clamp(29px,8vw,38px)}
+ .home-profile-shortcut{width:43px;height:43px;flex-basis:43px;border-radius:15px}
+ .home-feature,.home-feature-content{min-height:365px}
+ .home-feature-content{padding:21px}
+ .home-week-card{padding:18px;gap:12px;border-radius:19px}
+ .home-week-ring{width:82px;height:82px;flex-basis:82px}
+ .home-week-ring strong{font-size:22px}
+ .home-metrics{gap:7px}
+ .home-metrics>div{padding:12px 10px;border-radius:14px}
+ .home-metrics small{font-size:8px}
+ .home-schedule-item{gap:10px;padding:12px 11px;min-height:70px}
+ .home-schedule-copy b{font-size:11px}
+ .home-schedule-copy small{font-size:9px}
+ .home-schedule-time{font-size:8px}
+ .home-bottom-prompt{padding:22px 19px}
+}
