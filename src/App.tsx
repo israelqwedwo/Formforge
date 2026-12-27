@@ -737,7 +737,7 @@ export default function App() {
   function prescribedTarget(item: string) {
     const base = exerciseGuides[item]?.target ?? '3 sets · 8–12 reps';
     let target = weeklyPrescription(base.replace(/^3 sets · /, ''), week);
-    const range = target.match(/(\\d+)[–-](\\d+)( reps| sec)/);
+    const range = target.match(/(\d+)[–-](\d+)( reps| sec)/);
     if (range && fitnessLevel === 'beginner') {
       const unit = range[3];
       const reduction = unit === ' sec' ? 5 : 2;
@@ -812,7 +812,7 @@ export default function App() {
   useEffect(() => {
     if (!playerActive || !voiceEnabled || playerStage !== 'exercise' || !playerTimerStarted || playerCountdown < 1) return;
     const target = prescribedTarget(activeItems[playerExerciseIndex]);
-    const duration = Number(target.match(/(\\d+)[–-](\\d+) sec/)?.[2] ?? 0);
+    const duration = Number(target.match(/(\d+)[–-](\d+) sec/)?.[2] ?? 0);
     if (duration > 20 && playerCountdown === Math.ceil(duration / 2)) speakCoachSequence(['Halfway there.', 'Check your posture. Keep your breathing steady.']);
     else if (playerCountdown === 10) speakCoachSequence(['Ten seconds left.', 'Stay strong and keep the movement controlled.']);
     else if (playerCountdown === 5) speakCoach('Five seconds. Finish with good form.');
