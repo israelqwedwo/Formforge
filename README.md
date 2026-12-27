@@ -12,7 +12,7 @@ FormForge is a mobile-first fitness training app built with React, TypeScript, V
 - Workout discovery, search, experience filters and saved sessions.
 - Full-screen guided workout player with session timer, set tracking, rest periods and completion celebrations.
 - Spoken warm-up, exercise setup, common-mistake, correction, timed-set and cool-down cues.
-- Animated exercise demonstrations with static recovery states when a remote asset cannot be reached.
+- Animated exercise demonstrations with multi-source retry and a clear fallback state when a remote asset cannot be reached.
 - Automatic workout soundtrack, volume control and support for a member's own audio file.
 - Progress summary, workout history and profile management.
 - Supabase authentication, profile persistence and workout progress sync, with local guest progress support.
