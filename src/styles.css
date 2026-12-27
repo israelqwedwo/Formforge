@@ -1443,3 +1443,15 @@ nav button.active svg{color:var(--lime)!important}
  .guided-elapsed strong,.guided-count,.guided-routine-card strong{font-size:64px!important}
  .guided-target strong{font-size:56px!important}
 }
+
+
+/* FORGED IN BLACK refinement: keep lime reserved for primary actions and progress. */
+.shell .check.checked,.shell .exercise-done .check,.shell .routine-step-done .routine-check,
+.check.checked,.routine-step-done .routine-check{background:var(--card2)!important;color:var(--success)!important;border-color:var(--success)!important}
+.shell .discover-card-tag,.shell .discover-save.saved,.shell .principle>svg,.shell .profile-avatar,
+.shell .text-btn,.shell .guided-ready-list>div>span{color:var(--muted)!important}
+.shell .ff-recovery-ring{--rest-progress:100;width:220px;height:220px;margin:24px auto;position:relative;display:grid;place-items:center;border-radius:50%;background:conic-gradient(var(--lime) calc(var(--rest-progress)*1%),#34372f 0);isolation:isolate}
+.shell .ff-recovery-ring:before{content:"";position:absolute;inset:10px;border-radius:50%;background:var(--card);z-index:-1}
+.shell .ff-recovery-ring strong{font-size:56px!important;line-height:1;font-weight:950;letter-spacing:-.06em;color:var(--text)!important;font-variant-numeric:tabular-nums}
+.shell .ff-recovery-ring span{position:absolute;bottom:49px;color:var(--muted);font-size:10px;font-weight:850;letter-spacing:.18em}
+@media(max-width:420px){.shell .ff-recovery-ring{width:196px;height:196px}.shell .ff-recovery-ring strong{font-size:50px!important}.shell .ff-recovery-ring span{bottom:43px}}
