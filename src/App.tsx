@@ -1022,23 +1022,36 @@ export default function App() {
         </div>}
       </section>}
       {tab === 'home' && <>
-        <p className="eyebrow">YOUR TRAINING, BUILT WITH INTENT</p>
-        <h1>Small steps.<br /><em>Stronger you.</em></h1>
-        <p className="intro">A practical four-week bodyweight programme. Build consistency, move with control, and track every session.</p>
+        <section className="home-welcome">
+          <div><p className="eyebrow">YOUR PERSONAL TRAINING SPACE</p><h1>Good to see you{profileName.trim() ? `, ${profileName.trim().split(/\\s+/)[0]}` : ''}.</h1><p>Small steps today. A stronger you tomorrow.</p></div>
+          <button className="home-profile-shortcut" onClick={() => setTab('profile')} aria-label="Open profile">{profileName.trim() ? profileName.trim().slice(0,1).toUpperCase() : <UserRound size={20}/>}</button>
+        </section>
         <section className="home-feature">
           <img className="home-feature-image" src="https://images.unsplash.com/photo-1597347409198-f190c008a3bd?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=75&w=1600" alt="Athlete holding a strong push-up position outdoors" fetchPriority="high" />
           <div className="home-feature-shade" />
           <div className="home-feature-content">
-            <div className="hero-top"><span>YOUR NEXT SESSION</span><span className="tag">WEEK 01</span></div>
-            <span className="feature-kicker">01 / UPPER BODY</span>
+            <div className="hero-top"><span>YOUR NEXT SESSION</span><span className="tag">4-WEEK PROGRAMME</span></div>
+            <span className="feature-kicker">TODAY'S FOCUS · 01</span>
             <h2>{days[0].name}</h2>
-            <p>{days[0].focus} <span>·</span> 30 minutes</p>
-            <button className="primary" onClick={() => { setDay(0); setTab('plan'); }}>Start workout <ArrowRight size={17} /></button>
+            <p>{days[0].focus} <span>·</span> {Math.min(days[0].minutes, sessionLengthMinutes)} minutes</p>
+            <button className="primary" onClick={() => { setDay(0); setTab('plan'); }}>Start your workout <ArrowRight size={17} /></button>
           </div>
           <span className="photo-credit">Photo: Lawrence Crayton / Unsplash</span>
         </section>
-        <div className="stats"><div><strong>{completed}</strong><span>Exercises started</span></div><div><strong>{trainingDays.toString().padStart(2, '0')}</strong><span>Training days / week</span></div><div><strong>04</strong><span>Weeks in programme</span></div></div>
-        <section className="section"><div className="section-head"><div><p className="eyebrow">THE ROUTINE</p><h2>Your week at a glance</h2></div><button className="text-btn" onClick={() => setTab('plan')}>View plan <ArrowRight size={15} /></button></div>{scheduledDayIndexes.map(i => { const d = days[i]; return <button className="day-row" key={d.name} onClick={() => { setDay(i); setTab('plan'); }}><span className="day-no">0{i + 1}</span><span className="day-copy"><b>{d.name}</b><small>{d.focus}</small></span><span className="duration">{Math.min(d.minutes, sessionLengthMinutes)} min</span></button>; })}</section>
+        <section className="home-week-card">
+          <div className="home-week-copy"><p className="eyebrow">YOUR WEEKLY MOMENTUM</p><h2>{weeklySessionCount >= trainingDays ? 'You hit your weekly goal.' : 'You’re building consistency.'}</h2><p>{weeklySessionCount} of {trainingDays} planned sessions completed. Keep showing up at your own pace.</p><button className="text-btn" onClick={() => setTab('progress')}>See your progress <ArrowRight size={14}/></button></div>
+          <div className="home-week-ring" style={{'--progress': weeklyGoalPercent + '%'} as React.CSSProperties}><strong>{weeklyGoalPercent}%</strong><span>THIS WEEK</span></div>
+        </section>
+        <section className="home-metrics">
+          <div><span className="home-metric-icon"><Dumbbell size={16}/></span><strong>{completed}</strong><small>Exercises logged</small></div>
+          <div><span className="home-metric-icon"><Clock3 size={16}/></span><strong>{totalTrainingMinutes}<i> min</i></strong><small>Training time</small></div>
+          <div><span className="home-metric-icon"><CalendarDays size={16}/></span><strong>{workoutHistory.length}</strong><small>Sessions saved</small></div>
+        </section>
+        <section className="section home-schedule">
+          <div className="section-head"><div><p className="eyebrow">YOUR TRAINING RHYTHM</p><h2>A plan that fits your week.</h2></div><button className="text-btn" onClick={() => setTab('plan')}>Full plan <ArrowRight size={15} /></button></div>
+          <div className="home-schedule-list">{scheduledDayIndexes.map((i, index) => { const d = days[i]; return <button className="home-schedule-item" key={d.name} onClick={() => { setDay(i); setTab('plan'); }}><span className="home-schedule-index">0{index + 1}</span><span className="home-schedule-copy"><b>{d.name}</b><small>{d.focus}</small></span><span className="home-schedule-time">{Math.min(d.minutes, sessionLengthMinutes)} MIN</span><ArrowRight size={16}/></button>; })}</div>
+        </section>
+        <section className="home-bottom-prompt"><span className="eyebrow">A NOTE TO YOURSELF</span><h2>Progress isn’t a race.<br/><em>Keep your promise to move.</em></h2><p>Rest when you need it. Celebrate the small wins. Come back when you're ready.</p></section>
       </>}
 
       {tab === 'discover' && <>
