@@ -719,3 +719,19 @@ nav button.active{color:var(--lime)}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+.guided-routine-stage{justify-content:center;gap:18px}
+.guided-routine-stage h1{margin:0 0 8px}
+.guided-routine-card{
+  width:100%;max-width:480px;padding:clamp(24px,5vw,36px);
+  border:1px solid #4a6049;border-radius:24px;
+  background:linear-gradient(145deg,#203328,#142019);
+  box-shadow:0 24px 60px #0005,inset 0 1px #ffffff0b;
+  text-align:left;
+}
+.guided-routine-card>span{font:10px 'DM Mono';letter-spacing:1.6px;color:var(--lime)}
+.guided-routine-card h2{margin:20px 0 10px;font-size:clamp(24px,6vw,32px);letter-spacing:-1px;color:#f3f7ef}
+.guided-routine-card p{margin:0 0 20px;font-size:14px;line-height:1.8;color:#bdc9bd}
+.guided-routine-card strong{display:inline-flex;padding:8px 11px;border:1px solid #526a4b;border-radius:99px;background:#c8f47712;color:#d8f7a5;font:10px 'DM Mono'}
+.guided-routine-stage>.text-btn{margin-top:0;justify-content:center}
