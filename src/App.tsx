@@ -991,7 +991,7 @@ export default function App() {
   if (isSupabaseConfigured && !user) return <AuthScreen />;
   if (user && user.user_metadata?.formforge_onboarding_complete !== true) return <OnboardingScreen user={user} onComplete={metadata => setUser(current => current ? { ...current, user_metadata: { ...current.user_metadata, ...metadata } } : current)} />;
 
-  return <div className="shell">
+  return <div className={`shell ${tab === 'home' ? 'shell-home' : ''}`}>
     <header>
       <div className="brand"><span className="brand-mark"><Activity size={19} /></span><span>FORMFORGE</span></div>
       {user
@@ -1023,35 +1023,32 @@ export default function App() {
       </section>}
       {tab === 'home' && <>
         <section className="home-welcome">
-          <div><p className="eyebrow">YOUR PERSONAL TRAINING SPACE</p><h1>Good to see you{profileName.trim() ? `, ${profileName.trim().split(/\\s+/)[0]}` : ''}.</h1><p>Small steps today. A stronger you tomorrow.</p></div>
-          <button className="home-profile-shortcut" onClick={() => setTab('profile')} aria-label="Open profile">{profileName.trim() ? profileName.trim().slice(0,1).toUpperCase() : <UserRound size={20}/>}</button>
+          <div><p className="eyebrow">FORMFORGE / YOUR TRAINING</p><h1>Welcome back{profileName.trim() ? `, ${profileName.trim().split(/\\s+/)[0]}` : ''}.</h1><p>Your next session is ready when you are.</p></div>
+          <button className="home-profile-shortcut" onClick={() => setTab('profile')} aria-label="Open profile">{profileName.trim() ? profileName.trim().slice(0,1).toUpperCase() : <UserRound size={19}/>}</button>
         </section>
         <section className="home-feature">
-          <img className="home-feature-image" src="https://images.unsplash.com/photo-1597347409198-f190c008a3bd?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=75&w=1600" alt="Athlete holding a strong push-up position outdoors" fetchPriority="high" />
-          <div className="home-feature-shade" />
+          <img className="home-feature-image" src="https://images.unsplash.com/photo-1597347409198-f190c008a3bd?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=80&w=1600" alt="Athlete preparing for a strength workout" fetchPriority="high" />
           <div className="home-feature-content">
-            <div className="hero-top"><span>YOUR NEXT SESSION</span><span className="tag">4-WEEK PROGRAMME</span></div>
-            <span className="feature-kicker">TODAY'S FOCUS · 01</span>
+            <span className="feature-kicker">YOUR NEXT SESSION</span>
             <h2>{days[0].name}</h2>
-            <p>{days[0].focus} <span>·</span> {Math.min(days[0].minutes, sessionLengthMinutes)} minutes</p>
-            <button className="primary" onClick={() => { setDay(0); setTab('plan'); }}>Start your workout <ArrowRight size={17} /></button>
+            <p>{days[0].focus} <span>·</span> {Math.min(days[0].minutes, sessionLengthMinutes)} min</p>
+            <button className="primary" onClick={() => { setDay(0); setTab('plan'); }}>View workout <ArrowRight size={16} /></button>
           </div>
-          <span className="photo-credit">Photo: Lawrence Crayton / Unsplash</span>
         </section>
         <section className="home-week-card">
-          <div className="home-week-copy"><p className="eyebrow">YOUR WEEKLY MOMENTUM</p><h2>{weeklySessionCount >= trainingDays ? 'You hit your weekly goal.' : 'You’re building consistency.'}</h2><p>{weeklySessionCount} of {trainingDays} planned sessions completed. Keep showing up at your own pace.</p><button className="text-btn" onClick={() => setTab('progress')}>See your progress <ArrowRight size={14}/></button></div>
-          <div className="home-week-ring" style={{background: `conic-gradient(var(--lime) ${weeklyGoalPercent}%, #2b392e 0)`}}><strong>{weeklyGoalPercent}%</strong><span>THIS WEEK</span></div>
+          <div className="home-week-heading"><div><p className="eyebrow">THIS WEEK</p><h2>{weeklySessionCount} <span>/ {trainingDays}</span></h2></div><button className="text-btn" onClick={() => setTab('progress')}>View progress <ArrowRight size={14}/></button></div>
+          <div className="home-week-track"><span style={{width: weeklyGoalPercent + '%'}}/></div>
+          <p className="home-week-note">{weeklySessionCount >= trainingDays ? 'Weekly target reached.' : `${trainingDays - weeklySessionCount} sessions left in your weekly target.`}</p>
         </section>
         <section className="home-metrics">
-          <div><span className="home-metric-icon"><Dumbbell size={16}/></span><strong>{completed}</strong><small>Exercises logged</small></div>
-          <div><span className="home-metric-icon"><Clock3 size={16}/></span><strong>{totalTrainingMinutes}<i> min</i></strong><small>Training time</small></div>
-          <div><span className="home-metric-icon"><CalendarDays size={16}/></span><strong>{workoutHistory.length}</strong><small>Sessions saved</small></div>
+          <div><strong>{completed}</strong><small>Exercises completed</small></div>
+          <div><strong>{totalTrainingMinutes}<i> min</i></strong><small>Total training time</small></div>
+          <div><strong>{workoutHistory.length}</strong><small>Sessions completed</small></div>
         </section>
         <section className="section home-schedule">
-          <div className="section-head"><div><p className="eyebrow">YOUR TRAINING RHYTHM</p><h2>A plan that fits your week.</h2></div><button className="text-btn" onClick={() => setTab('plan')}>Full plan <ArrowRight size={15} /></button></div>
-          <div className="home-schedule-list">{scheduledDayIndexes.map((i, index) => { const d = days[i]; return <button className="home-schedule-item" key={d.name} onClick={() => { setDay(i); setTab('plan'); }}><span className="home-schedule-index">0{index + 1}</span><span className="home-schedule-copy"><b>{d.name}</b><small>{d.focus}</small></span><span className="home-schedule-time">{Math.min(d.minutes, sessionLengthMinutes)} MIN</span><ArrowRight size={16}/></button>; })}</div>
+          <div className="section-head"><div><p className="eyebrow">YOUR PROGRAMME</p><h2>This week’s plan</h2></div><button className="text-btn" onClick={() => setTab('plan')}>Full plan <ArrowRight size={14} /></button></div>
+          <div className="home-schedule-list">{scheduledDayIndexes.map((i, index) => { const d = days[i]; return <button className="home-schedule-item" key={d.name} onClick={() => { setDay(i); setTab('plan'); }}><span className="home-schedule-index">0{index + 1}</span><span className="home-schedule-copy"><b>{d.name}</b><small>{d.focus}</small></span><span className="home-schedule-time">{Math.min(d.minutes, sessionLengthMinutes)} MIN</span><ArrowRight size={15}/></button>; })}</div>
         </section>
-        <section className="home-bottom-prompt"><span className="eyebrow">A NOTE TO YOURSELF</span><h2>Progress isn’t a race.<br/><em>Keep your promise to move.</em></h2><p>Rest when you need it. Celebrate the small wins. Come back when you're ready.</p></section>
       </>}
 
       {tab === 'discover' && <>
