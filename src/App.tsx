@@ -692,6 +692,23 @@ export default function App() {
   }
 
   const current = days[day];
+  function prescribedTarget(item: string) {
+    const base = exerciseGuides[item]?.target ?? '3 sets · 8–12 reps';
+    let target = weeklyPrescription(base.replace(/^3 sets · /, ''), week);
+    const range = target.match(/(\\d+)[–-](\\d+)( reps| sec)/);
+    if (range && fitnessLevel === 'beginner') {
+      const unit = range[3];
+      const reduction = unit === ' sec' ? 5 : 2;
+      const low = Math.max(unit === ' sec' ? 10 : 4, Number(range[1]) - reduction);
+      const high = Math.max(low + (unit === ' sec' ? 5 : 2), Number(range[2]) - reduction);
+      target = `${low}–${high}${unit}`;
+    } else if (range && fitnessLevel === 'advanced') {
+      const increase = range[3] === ' sec' ? 5 : 2;
+      target = `${Number(range[1]) + increase}–${Number(range[2]) + increase}${range[3]}`;
+    }
+    return `3 sets · ${target}`;
+  }
+  const recoverySeconds = fitnessGoal === 'build_strength' || fitnessGoal === 'build_muscle' ? 75 : 60;
   const displayedSessionMinutes = Math.min(current.minutes, sessionLengthMinutes);
   // Preserve stable day keys while matching the weekly schedule to onboarding.
   const scheduledDayIndexes = trainingDays <= 2 ? [0, 2]
@@ -772,7 +789,7 @@ export default function App() {
     const item = activeItems[playerExerciseIndex];
     if (!item) return;
     const key = `${progressKey(week - 1, day, item)}:${playerSetNumber}`;
-    const target = exerciseGuides[item]?.target ?? '';
+    const target = prescribedTarget(item);
     const timed = target.match(/(\d+)[–-](\d+) sec/);
     const reps = timed ? Number(timed[2]) : Number(target.match(/(\d+)[–-](\d+) reps/)?.[2] ?? 8);
     const next = { ...setReps, [key]: String(reps) };
@@ -780,7 +797,7 @@ export default function App() {
     if (!done.includes(key)) await toggleSet(item, playerSetNumber, String(reps));
     setPlayerTimerStarted(false); setPlayerSetStarted(false);
     if (playerSetNumber === 3) { setPlayerStage('celebration'); setRestSeconds(0); setRestRunning(false); }
-    else { setPlayerStage('rest'); setRestSeconds(60); setRestRunning(true); }
+    else { setPlayerStage('rest'); setRestSeconds(recoverySeconds); setRestRunning(true); }
   }
 
   function skipGuidedExercise() {
@@ -857,7 +874,7 @@ export default function App() {
     const shouldComplete = !done.includes(key);
     const next = shouldComplete ? [...done, key] : done.filter(value => value !== key);
     setDone(next);
-    if (shouldComplete) { setRestSeconds(60); setRestRunning(true); }
+    if (shouldComplete) { setRestSeconds(recoverySeconds); setRestRunning(true); }
     localStorage.setItem(localKey, JSON.stringify(next));
     localStorage.setItem('formforge-set-reps-v1', JSON.stringify(repsOverride ? { ...setReps, [key]: repsOverride } : setReps));
     if (!user || !supabase) { localStorage.setItem(localKey, JSON.stringify(next)); localStorage.setItem('formforge-set-reps-v1', JSON.stringify(repsOverride ? { ...setReps, [key]: repsOverride } : setReps)); return; }
@@ -909,7 +926,7 @@ export default function App() {
         : playerStage==='rest' ? <div className="guided-center"><p className="eyebrow">RECOVERY</p><h1>Catch your breath.</h1><div className="guided-count">{String(Math.floor(restSeconds/60)).padStart(2,'0')}:{String(restSeconds%60).padStart(2,'0')}</div><p>Next: {activeItems[playerExerciseIndex]} · Set {playerSetNumber<3?playerSetNumber+1:'next movement'}</p><div className="guided-actions"><button className="secondary" onClick={()=>setRestRunning(v=>!v)}>{restRunning?'Pause rest':'Resume rest'}</button><button className="secondary" onClick={()=>{setRestSeconds(v=>v+30);setRestRunning(true);}}>+30 sec</button><button className="primary" onClick={()=>{setRestSeconds(0);setRestRunning(false);}}>Skip rest</button></div></div>
         : <div className="guided-exercise"><div className="guided-meta"><span>EXERCISE {playerExerciseIndex+1} OF {activeItems.length}</span><span>SET {playerSetNumber} OF 3</span></div><h1>{activeItems[playerExerciseIndex]}</h1>
           <div className="guided-visual guided-animated-visual"><ExerciseAnimation key={activeItems[playerExerciseIndex]} name={activeItems[playerExerciseIndex]} /><span>LIVE MOVEMENT DEMONSTRATION · <a href="https://github.com/laurentwu/open-exercises-dataset" target="_blank" rel="noreferrer">SOURCE & CREDIT</a></span></div>
-          <div className="guided-target"><strong>{(exerciseGuides[activeItems[playerExerciseIndex]]?.target??'3 sets · 8–12 reps').replace(/^3 sets · /,'')}</strong><small>TARGET</small></div>
+          <div className="guided-target"><strong>{prescribedTarget(activeItems[playerExerciseIndex]).replace(/^3 sets · /,'')}</strong><small>TARGET</small></div>
           {preStartCountdown>0 ? <div className="guided-countdown guided-precount"><strong>GET READY</strong><small>YOUR COACH IS COUNTING YOU IN</small></div> : playerCountdown>0 ? <div className="guided-countdown"><strong>{playerCountdown}</strong><small>SECONDS</small></div> : <div className="guided-reps"><strong>{playerSetStarted ? 'You’re ready. Own every rep.' : 'Complete your reps'}</strong><span>{playerSetStarted ? 'Move with control, then mark this set complete.' : 'We’ll count you in before you begin.'}</span></div>}
           <div className="guided-coach-card"><span className="eyebrow">FORM COACH</span><div><b>GET INTO POSITION</b><span>{exerciseTechnique[activeItems[playerExerciseIndex]]?.setup}</span></div><div><b>COMMON MISTAKE</b><span>{exerciseTechnique[activeItems[playerExerciseIndex]]?.watch}</span></div><div><b>MAKE THIS ADJUSTMENT</b><span>{exerciseGuides[activeItems[playerExerciseIndex]]?.coaching}</span></div><div className="coach-encouragement">You’ve got this. Smooth reps. Steady breathing. One movement at a time.</div></div>
           {playerCountdown>0 ? <button className="primary wide" disabled={playerPaused || playerTimerStarted || preStartCountdown>0} onClick={()=>setPreStartCountdown(1)}>{preStartCountdown > 0 ? 'Coach counting you in…' : playerTimerStarted ? 'Timer running…' : 'Begin set'} <ArrowRight size={17}/></button> : !playerSetStarted ? <button className="primary wide" disabled={preStartCountdown>0} onClick={()=>setPreStartCountdown(1)}>{preStartCountdown > 0 ? 'Coach counting you in…' : 'Begin set'} <ArrowRight size={17}/></button> : <button className="primary wide" onClick={()=>void completeGuidedSet()}>Set complete <Check size={17}/></button>}
@@ -963,7 +980,7 @@ export default function App() {
           {activeItems.map((item, i) => {
             const checked = [1,2,3].every(setNumber => done.includes(`${progressKey(week - 1, day, item)}:${setNumber}`));
             const baseGuide = exerciseGuides[item] ?? { target: '3 sets · controlled reps', coaching: 'Move with control and breathe steadily throughout the movement.', easier: 'Reduce the range or use a supported variation.' };
-            const guide = { ...baseGuide, target: `3 sets · ${weeklyPrescription(baseGuide.target.replace(/^3 sets · /, ''), week)}`, coaching: week === 4 ? `${baseGuide.coaching} This week, use a slower lowering phase and finish every rep with control.` : baseGuide.coaching };
+            const guide = { ...baseGuide, target: prescribedTarget(item), coaching: week === 4 ? `${baseGuide.coaching} This week, use a slower lowering phase and finish every rep with control.` : baseGuide.coaching };
             const isExpanded = expandedExercise === item;
             return <div className={'exercise-panel ' + (checked ? 'exercise-done' : '')} key={item}>
               <button className="exercise" onClick={() => setExpandedExercise(isExpanded ? null : item)} aria-expanded={isExpanded}><span className={'check ' + (checked ? 'checked' : '')}>{checked ? <Check size={15} /> : i + 1}</span><span>{item}<small>{guide.target}</small></span><span className="exercise-chevron">{isExpanded ? '−' : '+'}</span></button>
