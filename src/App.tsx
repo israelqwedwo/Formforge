@@ -314,7 +314,9 @@ export default function App() {
     try { return JSON.parse(localStorage.getItem(localKey) || '[]'); } catch { return []; }
   });
   const [syncMessage, setSyncMessage] = useState('');
-  const [workoutHistory, setWorkoutHistory] = useState<Array<{ id: string; week_number: number; day_key: string; completed_at: string | null; duration_seconds: number | null }>>([]);
+  const [workoutHistory, setWorkoutHistory] = useState<Array<{ id: string; week_number: number; day_key: string; completed_at: string | null; duration_seconds: number | null }>>(() => {
+    try { return JSON.parse(localStorage.getItem('formforge-guest-workout-history-v1') || '[]'); } catch { return []; }
+  });
   const [trainingMessage, setTrainingMessage] = useState('');
   const [routineChecks, setRoutineChecks] = useState<Record<string, boolean>>(() => {
     try { return JSON.parse(localStorage.getItem('formforge-routine-checks-v1') || '{}'); } catch { return {}; }
@@ -357,7 +359,11 @@ export default function App() {
   useEffect(() => {
     if (!supabase || !user) {
       if (!user) {
-        try { setDone(JSON.parse(localStorage.getItem(localKey) || '[]')); setSetReps(JSON.parse(localStorage.getItem('formforge-set-reps-v1') || '{}')); } catch { setDone([]); setSetReps({}); }
+        try {
+          setDone(JSON.parse(localStorage.getItem(localKey) || '[]'));
+          setSetReps(JSON.parse(localStorage.getItem('formforge-set-reps-v1') || '{}'));
+          setWorkoutHistory(JSON.parse(localStorage.getItem('formforge-guest-workout-history-v1') || '[]'));
+        } catch { setDone([]); setSetReps({}); setWorkoutHistory([]); }
       }
       return;
     }
@@ -593,7 +599,21 @@ export default function App() {
         setSyncMessage('Your workout is finished on this device, but the session could not be synced.');
       }
     } else {
-      setSyncMessage('Workout finished. Your progress is saved on this device.');
+      const completedAt = new Date().toISOString();
+      const durationSeconds = sessionStartedAt ? Math.min(86400, Math.max(0, Math.floor((Date.now() - sessionStartedAt) / 1000))) : null;
+      const guestSession = {
+        id: `guest-${Date.now()}`,
+        week_number: week,
+        day_key: `day-${day + 1}`,
+        completed_at: completedAt,
+        duration_seconds: durationSeconds,
+      };
+      setWorkoutHistory(current => {
+        const next = [guestSession, ...current].slice(0, 100);
+        localStorage.setItem('formforge-guest-workout-history-v1', JSON.stringify(next));
+        return next;
+      });
+      setSyncMessage('Workout finished. Your session is saved on this device.');
     }
     setWorkoutStarted(false);
     setExpandedExercise(null);
