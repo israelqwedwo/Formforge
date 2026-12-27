@@ -301,11 +301,9 @@ function ExerciseAnimation({ name }: { name: string }) {
   ] : [];
   const [sourceIndex, setSourceIndex] = useState(0);
   const [loaded, setLoaded] = useState(false);
-  const [timedOut, setTimedOut] = useState(false);
   useEffect(() => {
     setSourceIndex(0);
     setLoaded(false);
-    setTimedOut(false);
   }, [id]);
   useEffect(() => {
     if (!id || loaded || sourceIndex >= sources.length) return;
