@@ -688,7 +688,8 @@ export default function App() {
 
   async function toggleSet(item: string, setNumber: number, repsOverride?: string) {
     const key = `${progressKey(week - 1, day, item)}:${setNumber}`;
-    const repsValue = repsOverride ?? setReps[key];\n    if (!done.includes(key) && (!repsValue || Number(repsValue) <= 0)) {
+    const repsValue = repsOverride ?? setReps[key];
+    if (!done.includes(key) && (!repsValue || Number(repsValue) <= 0)) {
       setTrainingMessage('Enter the reps or seconds you completed before saving this set.');
       return;
     }
