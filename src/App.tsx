@@ -355,6 +355,7 @@ export default function App() {
   const musicAudioRef = useRef<HTMLAudioElement | null>(null);
   const customMusicUrlRef = useRef<string | null>(null);
   const coachGapTimerRef = useRef<number | null>(null);
+  const coachSequenceIdRef = useRef(0);
   const [coachCue, setCoachCue] = useState('Your coach is ready when you are.');
   const [preStartCountdown, setPreStartCountdown] = useState(0);
   const [playerSetStarted, setPlayerSetStarted] = useState(false);
@@ -381,6 +382,7 @@ export default function App() {
 
   function speakCoachSequence(lines: string[], onComplete?: () => void) {
     if (!voiceEnabled || typeof window === 'undefined' || !('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) { onComplete?.(); return; }
+    const sequenceId = ++coachSequenceIdRef.current;
     window.speechSynthesis.cancel();
     if (coachGapTimerRef.current !== null) window.clearTimeout(coachGapTimerRef.current);
     const voices = window.speechSynthesis.getVoices();
@@ -390,19 +392,28 @@ export default function App() {
       ?? voices.find(voice => voice.lang.toLowerCase().startsWith('en-'));
     let index = 0;
     const speakNext = () => {
+      if (sequenceId !== coachSequenceIdRef.current) return;
       if (index >= lines.length) { onComplete?.(); return; }
       const line = lines[index++];
       setCoachCue(line);
       const utterance = new SpeechSynthesisUtterance(line);
       utterance.rate = 0.9; utterance.pitch = 1.02; utterance.volume = 1;
       if (preferredVoice) utterance.voice = preferredVoice;
-      utterance.onend = () => { coachGapTimerRef.current = window.setTimeout(speakNext, 1050); };
-      utterance.onerror = () => { coachGapTimerRef.current = window.setTimeout(speakNext, 600); };
+      utterance.onend = () => { if (sequenceId === coachSequenceIdRef.current) coachGapTimerRef.current = window.setTimeout(speakNext, 1050); };
+      utterance.onerror = () => { if (sequenceId === coachSequenceIdRef.current) coachGapTimerRef.current = window.setTimeout(speakNext, 600); };
       window.speechSynthesis.speak(utterance);
     };
     speakNext();
   }
   function speakCoach(message: string) { speakCoachSequence([message]); }
+
+  useEffect(() => {
+    if (!('speechSynthesis' in window)) return;
+    const loadVoices = () => setAvailableVoices(window.speechSynthesis.getVoices());
+    loadVoices();
+    window.speechSynthesis.addEventListener('voiceschanged', loadVoices);
+    return () => window.speechSynthesis.removeEventListener('voiceschanged', loadVoices);
+  }, []);
 
   function startWorkoutMusic() {
     const audio = musicAudioRef.current;
@@ -436,6 +447,7 @@ export default function App() {
   useEffect(() => () => {
     musicAudioRef.current?.pause();
     if (customMusicUrlRef.current) URL.revokeObjectURL(customMusicUrlRef.current);
+    coachSequenceIdRef.current += 1;
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     if (coachGapTimerRef.current !== null) window.clearTimeout(coachGapTimerRef.current);
   }, []);
@@ -444,7 +456,7 @@ export default function App() {
     const next = !voiceEnabled;
     setVoiceEnabled(next);
     localStorage.setItem('formforge-voice-coach-v1', String(next));
-    if (!next && 'speechSynthesis' in window) { window.speechSynthesis.cancel(); if (coachGapTimerRef.current !== null) window.clearTimeout(coachGapTimerRef.current); if (preStartCountdown === 1) { setPreStartCountdown(0); if (playerCountdown > 0) setPlayerTimerStarted(true); else setPlayerSetStarted(true); } }
+    if (!next && 'speechSynthesis' in window) { coachSequenceIdRef.current += 1; window.speechSynthesis.cancel(); if (coachGapTimerRef.current !== null) window.clearTimeout(coachGapTimerRef.current); if (preStartCountdown === 1) { setPreStartCountdown(0); if (playerCountdown > 0) setPlayerTimerStarted(true); else setPlayerSetStarted(true); } }
   }
 
   useEffect(() => {
@@ -914,7 +926,7 @@ export default function App() {
     </header>
     <main>
       {playerActive && <section className="guided-player" aria-label="Guided workout">
-        <div className="guided-topbar"><button onClick={() => { setPlayerActive(false); setWorkoutStarted(false); setSessionStartedAt(null); stopWorkoutMusic(); if ('speechSynthesis' in window) { window.speechSynthesis.cancel(); if (coachGapTimerRef.current !== null) window.clearTimeout(coachGapTimerRef.current); } }}>← Exit</button><span className="guided-live-label">FORMFORGE · LIVE SESSION</span><button type="button" className={`guided-voice-toggle ${voiceEnabled ? 'voice-on' : ''}`} onClick={toggleVoiceCoach} aria-label={voiceEnabled ? 'Turn voice coach off' : 'Turn voice coach on'} title={voiceEnabled ? 'Voice coach on' : 'Voice coach off'}>{voiceEnabled ? <Volume2 size={16}/> : <VolumeX size={16}/>}<span>{voiceEnabled ? 'VOICE ON' : 'VOICE OFF'}</span></button><div className="guided-elapsed"><small>WORKOUT TIME</small><strong>{String(Math.floor(sessionElapsedSeconds/60)).padStart(2,'0')}:{String(sessionElapsedSeconds%60).padStart(2,'0')}</strong></div></div>
+        <div className="guided-topbar"><button onClick={() => { setPlayerActive(false); setWorkoutStarted(false); setSessionStartedAt(null); stopWorkoutMusic(); if ('speechSynthesis' in window) { coachSequenceIdRef.current += 1; window.speechSynthesis.cancel(); if (coachGapTimerRef.current !== null) window.clearTimeout(coachGapTimerRef.current); } }}>← Exit</button><span className="guided-live-label">FORMFORGE · LIVE SESSION</span><button type="button" className={`guided-voice-toggle ${voiceEnabled ? 'voice-on' : ''}`} onClick={toggleVoiceCoach} aria-label={voiceEnabled ? 'Turn voice coach off' : 'Turn voice coach on'} title={voiceEnabled ? 'Voice coach on' : 'Voice coach off'}>{voiceEnabled ? <Volume2 size={16}/> : <VolumeX size={16}/>}<span>{voiceEnabled ? 'VOICE ON' : 'VOICE OFF'}</span></button><div className="guided-elapsed"><small>WORKOUT TIME</small><strong>{String(Math.floor(sessionElapsedSeconds/60)).padStart(2,'0')}:{String(sessionElapsedSeconds%60).padStart(2,'0')}</strong></div></div>
         <audio ref={musicAudioRef} src={customMusicUrl || 'https://opengameart.org/sites/default/files/diamond_race.mp3'} loop preload="none" />
         <div className="guided-music-panel"><div className="music-title"><span className="eyebrow">WORKOUT SOUNDTRACK</span><strong>{customMusicName || 'Diamond Race · iamoneabe'}</strong><small>{musicStatus} · <a href="https://opengameart.org/content/diamond-race" target="_blank" rel="noreferrer">Free CC0 soundtrack</a></small></div><button className="music-play" onClick={toggleWorkoutMusic}>{musicEnabled ? 'Pause music' : 'Play music'}</button><label className="music-volume">VOL<input aria-label="Music volume" type="range" min="0" max="0.7" step="0.01" value={musicVolume} onChange={event=>setMusicVolume(Number(event.target.value))}/></label><label className="music-upload">{customMusicName ? 'Change track' : 'Choose your music'}<input type="file" accept="audio/*" onChange={event=>{chooseWorkoutMusic(event.target.files?.[0]);event.currentTarget.value='';}}/></label></div>
         <div className="coach-live-cue" aria-live="polite"><span>COACH</span><strong>{coachCue}</strong></div>
