@@ -434,3 +434,14 @@ nav button.active svg{filter:drop-shadow(0 0 7px #c7f36b55)}
 @keyframes celebrate-pop{0%{transform:scale(.55) rotate(-18deg);opacity:0}70%{transform:scale(1.12) rotate(5deg)}100%{transform:scale(1);opacity:1}}
 @keyframes sparkle-float{0%,100%{transform:translateY(0) scale(.8);opacity:.55}50%{transform:translateY(-12px) scale(1.2);opacity:1}}
 @media(max-width:390px){.guided-topbar{gap:7px}.guided-live-label{font-size:8px}.guided-elapsed{min-width:100px;padding:7px 9px}.guided-elapsed strong{font-size:22px}}
+
+
+/* Free, openly licensed animated exercise demonstrations */
+.guided-animated-visual{position:relative;padding:0;background:#f0f2eb}
+.guided-animated-visual img{display:block;width:100%;height:100%;object-fit:contain;mix-blend-mode:normal}
+.guided-animated-visual>span,.exercise-motion-preview>span{position:absolute;left:12px;bottom:11px;padding:7px 9px;border:1px solid #d7e1d1;border-radius:99px;background:#14231bdc;color:#d9f5a5;font:9px 'DM Mono';letter-spacing:.08em}
+.exercise-motion-preview{position:relative;overflow:hidden;margin:0 0 15px;border:1px solid #344638;border-radius:14px;background:#f0f2eb}
+.exercise-motion-preview img{display:block;width:100%;height:clamp(180px,48vw,290px);object-fit:contain}
+.guided-voice-toggle{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:0 0 auto;padding:8px 9px!important;border:1px solid #46594a!important;border-radius:11px;background:#1a2921!important;color:#aab8ac!important;font-size:9px!important;letter-spacing:.06em!important;white-space:nowrap}
+.guided-voice-toggle.voice-on{border-color:#809c58!important;color:#d7f59a!important;background:#263820!important}
+@media(max-width:420px){.guided-live-label{display:none}.guided-voice-toggle{padding:7px 8px!important}.guided-voice-toggle span{font-size:8px}}
