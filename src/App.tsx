@@ -617,8 +617,8 @@ export default function App() {
     const reps = timed ? Number(timed[2]) : Number(target.match(/(\d+)[–-](\d+) reps/)?.[2] ?? 8);
     const next = { ...setReps, [key]: String(reps) };
     setSetReps(next); localStorage.setItem('formforge-set-reps-v1', JSON.stringify(next));
-    if (!done.includes(key)) await toggleSet(item, playerSetNumber);
-    setPlayerStage('rest'); setRestSeconds(60); setRestRunning(true);
+    if (!done.includes(key)) await toggleSet(item, playerSetNumber, String(reps));
+    setPlayerStage('rest'); setRestSeconds(60); setRestRunning(true); setPlayerTimerStarted(false);
   }
 
   function skipGuidedExercise() {
@@ -627,7 +627,7 @@ export default function App() {
       const nextIndex = playerExerciseIndex + 1;
       setPlayerExerciseIndex(nextIndex); setPlayerSetNumber(1);
       const timed = (exerciseGuides[activeItems[nextIndex]]?.target ?? '').match(/(\d+)[–-](\d+) sec/);
-      setPlayerCountdown(timed ? Number(timed[2]) : 0); setPlayerStage('exercise');
+      setPlayerCountdown(timed ? Number(timed[2]) : 0); setPlayerTimerStarted(false); setPlayerStage('exercise');
     } else setPlayerStage('complete');
   }
 
@@ -684,9 +684,9 @@ export default function App() {
     setTab('progress');
   }
 
-  async function toggleSet(item: string, setNumber: number) {
+  async function toggleSet(item: string, setNumber: number, repsOverride?: string) {
     const key = `${progressKey(week - 1, day, item)}:${setNumber}`;
-    if (!done.includes(key) && (!setReps[key] || Number(setReps[key]) <= 0)) {
+    const repsValue = repsOverride ?? setReps[key];\n    if (!done.includes(key) && (!repsValue || Number(repsValue) <= 0)) {
       setTrainingMessage('Enter the reps or seconds you completed before saving this set.');
       return;
     }
@@ -711,7 +711,7 @@ export default function App() {
       }
       const keyForDatabase = exerciseKey(item);
       if (shouldComplete) {
-        const { error } = await supabase.from('workout_sets').upsert({ session_id: session.id, user_id: user.id, exercise_key: keyForDatabase, exercise_name: item, set_number: setNumber, reps: Math.max(0, Number(setReps[key] || 0)), is_completed: true }, { onConflict: 'session_id,exercise_key,set_number' });
+        const { error } = await supabase.from('workout_sets').upsert({ session_id: session.id, user_id: user.id, exercise_key: keyForDatabase, exercise_name: item, set_number: setNumber, reps: Math.max(0, Number(repsValue || 0)), is_completed: true }, { onConflict: 'session_id,exercise_key,set_number' });
         if (error) throw error;
       } else {
         const { error } = await supabase.from('workout_sets').delete().eq('session_id', session.id).eq('exercise_key', keyForDatabase).eq('set_number', setNumber);
