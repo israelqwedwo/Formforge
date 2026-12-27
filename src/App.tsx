@@ -292,16 +292,43 @@ function OnboardingScreen({ user, onComplete }: OnboardingProps) {
 
 function ExerciseAnimation({ name }: { name: string }) {
   const id = exerciseAnimations[name];
+  // Prefer the smaller WebP asset on mobile, then retry the GIF from two independent hosts.
   const sources = id ? [
-    `https://laurentwu.github.io/open-exercises-dataset/media/${id}.gif`,
+    `https://cdn.jsdelivr.net/gh/laurentwu/open-exercises-dataset@main/media/${id}.webp`,
+    `https://raw.githubusercontent.com/laurentwu/open-exercises-dataset/main/media/${id}.webp`,
     `https://cdn.jsdelivr.net/gh/laurentwu/open-exercises-dataset@main/media/${id}.gif`,
     `https://raw.githubusercontent.com/laurentwu/open-exercises-dataset/main/media/${id}.gif`,
-    `https://cdn.jsdelivr.net/gh/laurentwu/open-exercises-dataset@main/media/${id}.webp`,
   ] : [];
   const [sourceIndex, setSourceIndex] = useState(0);
-  useEffect(() => setSourceIndex(0), [id]);
-  if (!id || sourceIndex >= sources.length) return <div className="motion-unavailable"><Dumbbell size={28}/><strong>Movement visual is reconnecting</strong><small>Follow the form cues below while we retry the animation.</small></div>;
-  return <img src={sources[sourceIndex]} alt={`${name} animated exercise demonstration`} loading="eager" decoding="async" onError={() => setSourceIndex(value => value + 1)} />;
+  const [loaded, setLoaded] = useState(false);
+  const [timedOut, setTimedOut] = useState(false);
+  useEffect(() => {
+    setSourceIndex(0);
+    setLoaded(false);
+    setTimedOut(false);
+  }, [id]);
+  useEffect(() => {
+    if (!id || loaded || sourceIndex >= sources.length) return;
+    const timeout = window.setTimeout(() => {
+      setSourceIndex(value => value + 1);
+      setLoaded(false);
+    }, 9000);
+    return () => window.clearTimeout(timeout);
+  }, [id, loaded, sourceIndex, sources.length]);
+  if (!id || sourceIndex >= sources.length) return <div className="motion-unavailable"><Dumbbell size={28}/><strong>Demo temporarily unavailable</strong><small>Use the spoken form cues for this movement. We’ll keep the exercise guidance visible.</small></div>;
+  return <div className="motion-frame">
+    {!loaded && <div className="motion-loading"><span className="motion-spinner"/><strong>Loading movement demo</strong><small>Preparing your exercise visual…</small></div>}
+    <img
+      src={sources[sourceIndex]}
+      alt={`${name} animated exercise demonstration`}
+      loading="eager"
+      decoding="async"
+      fetchPriority="high"
+      onLoad={() => setLoaded(true)}
+      onError={() => { setLoaded(false); setSourceIndex(value => value + 1); }}
+      style={{ opacity: loaded ? 1 : 0 }}
+    />
+  </div>;
 }
 
 export default function App() {
