@@ -984,71 +984,65 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 }
 
 
-/* FORMFORGE HOME — restrained editorial art direction */
-.shell-home{background:#f4f3ed;color:#1c2921;min-height:100vh}
-.shell-home header{background:#f4f3ed;border-bottom:1px solid #dedfd6;backdrop-filter:none;color:#1c2921}
-.shell-home .brand{color:#1c2921;letter-spacing:2px}
-.shell-home .brand-mark{width:29px;height:29px;border-radius:7px;background:#1d3327;color:#e5eddb;box-shadow:none}
-.shell-home .avatar{background:#e7e9df;border:1px solid #d8dbd0;color:#1d3327;border-radius:50%;box-shadow:none}
-.shell-home main{max-width:850px;padding-top:44px}
-.shell-home .eyebrow{color:#657761;font-size:9px;letter-spacing:1.45px;font-weight:700}
-.shell-home h1{font-family:Georgia,'Times New Roman',serif;font-weight:500;font-size:clamp(35px,6vw,52px);letter-spacing:-1.7px;line-height:1.08;color:#1b2b21;margin:12px 0 8px}
-.shell-home .home-welcome{margin:0 0 28px;align-items:center}
-.shell-home .home-welcome>div>p:last-child{color:#727b70;font-size:12px}
-.shell-home .home-profile-shortcut{width:42px;height:42px;flex-basis:42px;border-radius:50%;background:#e6e9df;border:1px solid #d4d9cc;color:#284432;box-shadow:none}
-.shell-home .home-feature{display:grid;grid-template-columns:1.08fr .92fr;min-height:0;margin:0 0 32px;border:1px solid #daddd2;border-radius:7px;overflow:hidden;background:#e8e9e1;box-shadow:none}
-.shell-home .home-feature-image{position:static;z-index:auto;display:block;width:100%;height:100%;min-height:270px;object-fit:cover;filter:none}
-.shell-home .home-feature-content{min-height:270px;max-width:none;padding:30px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;background:#e8e9e1}
-.shell-home .feature-kicker{font:700 9px 'DM Mono',monospace;letter-spacing:1.35px;color:#657761;margin:0 0 13px}
-.shell-home .home-feature-content h2{font-family:Georgia,'Times New Roman',serif;font-size:clamp(25px,3.4vw,36px);font-weight:500;letter-spacing:-.8px;line-height:1.1;color:#1b2b21;margin:0 0 10px}
-.shell-home .home-feature-content p{font-size:11px;color:#69756a;margin:0 0 22px;line-height:1.6}
-.shell-home .home-feature-content .primary{min-height:42px;padding:11px 16px;border-radius:4px;background:#233b2c;color:#fff;font-size:10px;box-shadow:none}
-.shell-home .home-feature-content .primary:hover{background:#314d39;transform:none;box-shadow:none}
-.shell-home .home-week-card{display:block;margin:0;padding:0 0 24px;border:0;border-bottom:1px solid #d9ddd3;border-radius:0;background:none;box-shadow:none}
-.shell-home .home-week-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
-.shell-home .home-week-heading h2{font-family:Georgia,'Times New Roman',serif;font-size:32px;font-weight:500;letter-spacing:-1px;line-height:1;margin:7px 0 0;color:#1c2b22}
-.shell-home .home-week-heading h2 span{font-family:inherit;font-size:18px;color:#899286}
-.shell-home .home-week-heading .text-btn{color:#405b46;font-size:10px}
-.shell-home .home-week-track{height:5px;border-radius:0;background:#dfe2d8;overflow:hidden;margin:18px 0 9px}
-.shell-home .home-week-track span{display:block;height:100%;border-radius:0;background:#627c58;transition:width .35s ease}
-.shell-home .home-week-note{font-size:10px;color:#788276;margin:0}
-.shell-home .home-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:0;padding:22px 0 25px;border-bottom:1px solid #d9ddd3}
-.shell-home .home-metrics>div{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:0 18px;border:0;border-right:1px solid #d9ddd3;border-radius:0;background:none;min-height:0}
-.shell-home .home-metrics>div:first-child{padding-left:0}
-.shell-home .home-metrics>div:last-child{border-right:0}
-.shell-home .home-metrics strong{font-family:Georgia,'Times New Roman',serif;font-size:27px;font-weight:500;letter-spacing:-.6px;color:#1b2b21}
-.shell-home .home-metrics strong i{font-family:inherit;font-size:11px;color:#778174}
-.shell-home .home-metrics small{font-size:9px;color:#7b8478}
-.shell-home .home-schedule{margin-top:30px}
-.shell-home .section-head{margin-bottom:13px}
-.shell-home .section h2{font-family:Georgia,'Times New Roman',serif;font-size:25px;font-weight:500;letter-spacing:-.5px;color:#1b2b21;margin-top:6px}
-.shell-home .home-schedule-list{border:0;border-top:1px solid #d9ddd3;border-bottom:1px solid #d9ddd3;border-radius:0;background:transparent;overflow:visible}
-.shell-home .home-schedule-item{min-height:69px;padding:12px 4px;border-bottom:1px solid #d9ddd3;color:#1c2921;background:transparent}
-.shell-home .home-schedule-item:hover{background:#eceee6}
-.shell-home .home-schedule-index{width:27px;height:27px;flex-basis:27px;border-radius:50%;background:#e3e8dc;color:#50694e;font:10px 'DM Mono',monospace}
-.shell-home .home-schedule-copy b{font-family:Georgia,'Times New Roman',serif;font-size:14px;font-weight:600;color:#27372c}
-.shell-home .home-schedule-copy small{font-size:9px;color:#7a8478}
-.shell-home .home-schedule-time{font:8px 'DM Mono',monospace;color:#6e796d;letter-spacing:.5px}
-.shell-home .home-schedule-item>svg{color:#778675}
-.shell-home .text-btn{color:#536a50}
-.shell-home nav{background:rgba(246,246,240,.96);border:1px solid #d6dbd0;box-shadow:0 5px 22px #1d2b2017;backdrop-filter:blur(14px);border-radius:16px}
-.shell-home nav button{color:#788276}
-.shell-home nav button.active{color:#294733;background:#e8ede2}
-.shell-home nav button svg{stroke-width:1.7}
+/* FORMFORGE HOME — focused, photographic, forest-green system */
+.shell-home{background:#0d1510;color:#eef3eb;min-height:100vh}
+.shell-home header{background:rgba(13,21,16,.94);border-bottom:1px solid #29372d;color:#eef3eb}
+.shell-home .brand{color:#eef3eb;letter-spacing:2px}
+.shell-home .brand-mark{border-radius:10px;background:#c7f36b;color:#142015;box-shadow:none}
+.shell-home .avatar{background:#1a281e;border:1px solid #3b4d3d;color:#d8e7d0;box-shadow:none}
+.shell-home main{max-width:900px;padding-top:34px}
+.shell-home .home-welcome{margin:0 0 24px;align-items:center}
+.shell-home .home-welcome h1{font-size:clamp(31px,6vw,47px);line-height:1.04;letter-spacing:-.055em;margin:8px 0 7px}
+.shell-home .home-welcome>div>p:last-child{font-size:12px;color:#a8b5a9}
+.shell-home .home-profile-shortcut{width:46px;height:46px;flex-basis:46px;border-radius:15px;background:#1b2a20;border:1px solid #40533e;color:var(--lime);box-shadow:none}
+.shell-home .home-feature{min-height:420px;margin:0 0 24px;border:1px solid #40513f;border-radius:22px;background:#17231b;box-shadow:0 18px 48px #0004}
+.shell-home .home-feature-image{object-position:center 38%;filter:saturate(.82)}
+.shell-home .home-feature-content{min-height:420px;padding:clamp(22px,4vw,34px)}
+.shell-home .feature-kicker{font-size:9px;letter-spacing:1.7px;color:#d5f28f}
+.shell-home .home-feature h2{max-width:390px;font-size:clamp(31px,6vw,46px);line-height:1.02;letter-spacing:-1.8px;margin:12px 0}
+.shell-home .home-feature p{font-size:12px;color:#d0d9ce}
+.shell-home .home-feature .primary{min-height:48px;border-radius:12px;background:#c7f36b;color:#172016;box-shadow:none;font-size:11px;font-weight:800}
+.shell-home .home-feature .primary:hover{background:#d8fb8b;transform:translateY(-1px);box-shadow:none}
+.shell-home .home-week-card{margin:0;padding:20px 22px;border:1px solid #344638;border-radius:18px;background:#17231b;box-shadow:none}
+.shell-home .home-week-heading h2{font-size:clamp(27px,5vw,36px);letter-spacing:-1.3px;color:#f0f5ed}
+.shell-home .home-week-heading h2 span{font-size:17px;color:#9baa9b}
+.shell-home .home-week-heading .text-btn,.shell-home .text-btn{color:#c7f36b}
+.shell-home .home-week-track{height:6px;margin:17px 0 10px;border-radius:8px;background:#2b3a2e}
+.shell-home .home-week-track span{border-radius:8px;background:#c7f36b}
+.shell-home .home-week-note{font-size:10px;color:#a6b4a7}
+.shell-home .home-metrics{gap:10px;margin:17px 0 32px}
+.shell-home .home-metrics>div{padding:16px 15px;border:1px solid #2e4032;border-radius:15px;background:#152119;gap:8px}
+.shell-home .home-metrics strong{font-size:clamp(22px,4vw,29px);color:#f1f5ee;letter-spacing:-1px}
+.shell-home .home-metrics strong i{font-size:10px;color:#a6b4a7}
+.shell-home .home-metrics small{font-size:9px;color:#a6b4a7;line-height:1.45}
+.shell-home .home-schedule{margin-top:34px}
+.shell-home .home-schedule .section-head{margin-bottom:14px}
+.shell-home .home-schedule .section h2{font-size:25px;letter-spacing:-.8px}
+.shell-home .home-schedule-list{border:1px solid #2d3d31;border-radius:17px;background:#131e17}
+.shell-home .home-schedule-item{min-height:72px;padding:13px 15px;border-bottom:1px solid #29372d;color:#edf3eb}
+.shell-home .home-schedule-item:hover{background:#1b2a20}
+.shell-home .home-schedule-index{width:33px;height:33px;flex-basis:33px;border-radius:11px;background:#293a2a;color:#d5f28f}
+.shell-home .home-schedule-copy b{font-size:12px;color:#eef4eb}
+.shell-home .home-schedule-copy small{font-size:10px;color:#9baa9b}
+.shell-home .home-schedule-time{font-size:9px;color:#c3d0c1}
+.shell-home .home-schedule-item>svg{color:#b2c4ad}
 @media(max-width:640px){
- .shell-home main{padding:30px 18px 36px}
- .shell-home .home-welcome{margin-bottom:22px}
- .shell-home .home-feature{grid-template-columns:1fr;margin-bottom:25px}
- .shell-home .home-feature-image{height:205px;min-height:0;max-height:205px}
- .shell-home .home-feature-content{min-height:0;padding:21px 20px 23px}
- .shell-home .home-feature-content h2{font-size:29px}
- .shell-home .home-feature-content p{margin-bottom:17px}
- .shell-home .home-week-heading h2{font-size:30px}
- .shell-home .home-metrics{padding:19px 0 21px}
- .shell-home .home-metrics>div{padding:0 10px}
- .shell-home .home-metrics strong{font-size:23px}
- .shell-home .home-metrics small{font-size:8px;line-height:1.4}
- .shell-home .section h2{font-size:23px}
- .shell-home .home-schedule-item{gap:10px}
+ .shell-home main{padding:27px 17px 38px}
+ .shell-home .home-welcome{margin-bottom:20px}
+ .shell-home .home-welcome h1{font-size:clamp(29px,8vw,38px)}
+ .shell-home .home-feature{min-height:390px;border-radius:19px;margin-bottom:17px}
+ .shell-home .home-feature-content{min-height:390px;padding:21px}
+ .shell-home .home-feature h2{font-size:34px;max-width:290px}
+ .shell-home .home-week-card{padding:18px;border-radius:16px}
+ .shell-home .home-week-heading h2{font-size:29px}
+ .shell-home .home-metrics{gap:7px;margin:14px 0 29px}
+ .shell-home .home-metrics>div{padding:13px 10px;border-radius:13px}
+ .shell-home .home-metrics strong{font-size:22px}
+ .shell-home .home-metrics small{font-size:8px}
+ .shell-home .home-schedule{margin-top:30px}
+ .shell-home .home-schedule-item{min-height:68px;padding:11px 10px;gap:9px}
+ .shell-home .home-schedule-copy b{font-size:11px}
+ .shell-home .home-schedule-copy small{font-size:9px}
+ .shell-home .home-schedule-time{font-size:8px}
 }
 @media(prefers-reduced-motion:reduce){.shell-home .home-week-track span{transition:none}}
