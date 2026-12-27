@@ -745,7 +745,7 @@ export default function App() {
     } else if (playerStage === 'rest') speakCoachSequence(['Beautiful effort.', 'Take a moment to recover.', 'Breathe slowly. You are doing well.']);
     else if (playerStage === 'celebration' && movement) speakCoachSequence(['Brilliant work!', `You completed all three sets of ${movement}.`, 'That is real progress. Be proud of yourself.']);
     else if (playerStage === 'complete') speakCoachSequence(['Workout complete.', 'You showed up for yourself today.', 'That is what progress looks like. Well done.']);
-  }, [playerActive, playerStage, playerExerciseIndex, playerSetNumber, voiceEnabled]);
+  }, [playerActive, playerStage, playerExerciseIndex, playerSetNumber, playerWarmupIndex, playerCooldownIndex, voiceEnabled]);
 
   useEffect(() => {
     if (!playerActive || preStartCountdown !== 1) return;
