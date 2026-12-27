@@ -6,7 +6,7 @@ import { isSupabaseConfigured, supabase } from './lib/supabase';
 
 const days = [
   { name: 'Upper body strength', focus: 'Chest · Triceps', minutes: 30, items: ['Push-ups', 'Pike push-ups', 'Close-grip push-ups', 'Forearm plank'] },
-  { name: 'Back & biceps', focus: 'Upper back · Arms', minutes: 25, items: ['Prone swimmers', 'Superman hold', 'Reverse snow angels', 'Bird dog'] },
+  { name: 'Back & biceps', focus: 'Upper back · Arms', minutes: 25, items: ['Prone flutter kicks', 'Superman hold', 'Prone Y-T-W raises', 'Bird dog'] },
   { name: 'Legs & core', focus: 'Quads · Glutes · Abs', minutes: 30, items: ['Bodyweight squats', 'Reverse lunges', 'Glute bridges', 'Dead bug'] },
   { name: 'Shoulders & arms', focus: 'Delts · Triceps · Core', minutes: 25, items: ['Pike push-ups', 'Diamond push-ups', 'Plank shoulder taps', 'Arm circles'] },
   { name: 'Full body conditioning', focus: 'Total body', minutes: 30, items: ['Tempo squats', 'Push-ups', 'Mountain climbers', 'Glute bridges'] },
@@ -32,9 +32,9 @@ const exerciseAnimations: Record<string, string> = {
   'Close-grip push-ups': 'close-grip-push-up',
   'Diamond push-ups': 'diamond-push-up',
   'Forearm plank': 'plank',
-  'Prone swimmers': 'swimming',
+  'Prone flutter kicks': 'prone-flutter-kick',
   'Superman hold': 'superman-hold',
-  'Reverse snow angels': 'prone-y-t-w-raise',
+  'Prone Y-T-W raises': 'prone-y-t-w-raise',
   'Bird dog': 'bird-dog',
   'Bodyweight squats': 'bodyweight-squat',
   'Reverse lunges': 'reverse-lunge',
@@ -51,9 +51,9 @@ const exerciseTechnique: Record<string, { setup: string; breathe: string; watch:
   'Pike push-ups': { setup: 'Begin in a downward-V position with hands shoulder-width apart and hips lifted. Keep your gaze between your feet.', breathe: 'Inhale as your head lowers between your hands; exhale as you press back up.', watch: 'Avoid collapsing through your shoulders or forcing your head to the floor.' },
   'Close-grip push-ups': { setup: 'Set up in a high plank with hands slightly narrower than shoulder-width, wrists comfortable and torso braced.', breathe: 'Inhale on the way down; exhale as you push up.', watch: 'Keep elbows tracking diagonally back rather than pinning them painfully to your sides.' },
   'Forearm plank': { setup: 'Place elbows under shoulders, forearms on the floor and legs extended. Gently brace your abdomen and glutes.', breathe: 'Keep breathing slowly and continuously; do not hold your breath.', watch: 'Stop the hold when your lower back begins to sag or your hips rise to compensate.' },
-  'Prone swimmers': { setup: 'Lie face down with arms reaching overhead. Keep your forehead lightly facing the mat and legs long.', breathe: 'Breathe steadily while sweeping your arms in a controlled arc.', watch: 'Keep the lift small; do not crank your neck or force your lower back into extension.' },
+  'Prone flutter kicks': { setup: 'Lie face down with your forehead resting on your hands. Lengthen both legs behind you and gently brace your abdomen.', breathe: 'Breathe steadily as you alternate small leg lifts from the hips.', watch: 'Avoid kicking high or bending your knees; keep the movement small and controlled.' },
   'Superman hold': { setup: 'Lie face down with arms extended. Gently lift opposite or both arms and legs only as high as you can control.', breathe: 'Exhale gently as you lift; keep breathing during the hold.', watch: 'Avoid jerking upward or trying to lift as high as possible.' },
-  'Reverse snow angels': { setup: 'Lie face down with arms by your sides, palms facing the floor. Keep your shoulders relaxed.', breathe: 'Breathe evenly as your arms travel out and overhead, then return.', watch: 'Keep the movement smooth and pain-free; do not shrug your shoulders towards your ears.' },
+  'Prone Y-T-W raises': { setup: 'Lie face down with your forehead lightly supported. Reach your arms into a Y, thumbs pointing up, and keep your ribs grounded.', breathe: 'Exhale gently as you lift each arm shape; inhale as you lower with control.', watch: 'Do not lift your chin or arch your lower back to raise your arms higher.' },
   'Bird dog': { setup: 'Start on hands and knees with wrists under shoulders and knees under hips. Brace gently before reaching.', breathe: 'Exhale as opposite arm and leg extend; inhale as you return.', watch: 'Keep hips level; avoid twisting, arching your back or rushing the reach.' },
   'Bodyweight squats': { setup: 'Stand about hip-to-shoulder width with toes turned out slightly. Sit hips down and back while keeping feet grounded.', breathe: 'Inhale as you lower; exhale as you stand tall.', watch: 'Keep knees tracking in line with toes and use a depth you can control without heels lifting.' },
   'Reverse lunges': { setup: 'Stand tall, step one foot back and lower both knees only as far as comfortable. Keep the front foot planted.', breathe: 'Inhale as you step back and lower; exhale as you drive back to standing.', watch: 'Avoid wobbling through the front knee or pushing off the back foot aggressively.' },
@@ -85,9 +85,9 @@ const exerciseGuides: Record<string, { target: string; coaching: string; easier:
   'Pike push-ups': { target: '3 sets · 6–10 reps', coaching: 'Keep hips high, bend your elbows and lower the crown of your head towards the floor.', easier: 'Shorten the range of motion and keep your feet wider.' },
   'Close-grip push-ups': { target: '3 sets · 6–10 reps', coaching: 'Keep elbows close to your ribs and brace your midsection throughout.', easier: 'Use an elevated surface or knee-supported position.' },
   'Forearm plank': { target: '3 sets · 20–40 sec', coaching: 'Stack elbows under shoulders, squeeze glutes and avoid letting your lower back sag.', easier: 'Drop to your knees while keeping a straight line from shoulders to knees.' },
-  'Prone swimmers': { target: '3 sets · 10–12 reps', coaching: 'Lie face down and sweep your arms slowly while keeping your chest lightly lifted.', easier: 'Keep your chest down and move one arm at a time.' },
+  'Prone flutter kicks': { target: '3 sets · 20–30 sec', coaching: 'Keep your legs long and alternate small lifts from the hips without rocking your pelvis.', easier: 'Keep your legs on the floor and practise gentle glute squeezes.' },
   'Superman hold': { target: '3 sets · 15–25 sec', coaching: 'Lift arms and legs gently; keep your neck neutral and avoid forcing your lower back.', easier: 'Lift only your arms or only your legs.' },
-  'Reverse snow angels': { target: '3 sets · 8–12 reps', coaching: 'Move your arms in a wide arc with control, keeping shoulders away from your ears.', easier: 'Bend your elbows slightly and reduce the range.' },
+  'Prone Y-T-W raises': { target: '3 sets · 8–10 reps', coaching: 'Move slowly through the Y, T and W shapes, lifting only as high as you can without arching your back.', easier: 'Work through one arm shape at a time and keep the lift very small.' },
   'Bird dog': { target: '3 sets · 8 each side', coaching: 'Reach opposite arm and leg long without rotating your hips.', easier: 'Move one limb at a time.' },
   'Bodyweight squats': { target: '3 sets · 10–15 reps', coaching: 'Sit your hips back, keep your heels grounded and track knees over toes.', easier: 'Use a chair or reduce squat depth.' },
   'Reverse lunges': { target: '3 sets · 8 each side', coaching: 'Step back softly, lower under control and keep your front foot planted.', easier: 'Hold a wall for balance and make the step shorter.' },
@@ -441,7 +441,7 @@ export default function App() {
     const next = !voiceEnabled;
     setVoiceEnabled(next);
     localStorage.setItem('formforge-voice-coach-v1', String(next));
-    if (!next && 'speechSynthesis' in window) { window.speechSynthesis.cancel(); if (coachGapTimerRef.current !== null) window.clearTimeout(coachGapTimerRef.current); }
+    if (!next && 'speechSynthesis' in window) { window.speechSynthesis.cancel(); if (coachGapTimerRef.current !== null) window.clearTimeout(coachGapTimerRef.current); if (preStartCountdown === 1) { setPreStartCountdown(0); if (playerCountdown > 0) setPlayerTimerStarted(true); else setPlayerSetStarted(true); } }
   }
 
   useEffect(() => {
