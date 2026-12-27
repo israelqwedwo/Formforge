@@ -303,7 +303,7 @@ export default function App() {
   const [week, setWeek] = useState(1);
   const [workoutStarted, setWorkoutStarted] = useState(false);
   const [playerActive, setPlayerActive] = useState(false);
-  const [playerStage, setPlayerStage] = useState<'exercise' | 'rest' | 'complete'>('exercise');
+  const [playerStage, setPlayerStage] = useState<'ready' | 'exercise' | 'rest' | 'complete'>('ready');
   const [playerExerciseIndex, setPlayerExerciseIndex] = useState(0);
   const [playerSetNumber, setPlayerSetNumber] = useState(1);
   const [playerPaused, setPlayerPaused] = useState(false);
@@ -601,13 +601,19 @@ export default function App() {
   const weeklyGoalPercent = Math.min(100, Math.round((weeklySessionCount / Math.max(1, trainingDays)) * 100));
 
   function startGuidedWorkout() {
-    setWorkoutStarted(true); setSessionStartedAt(Date.now()); setSessionElapsedSeconds(0);
+    setWorkoutStarted(false); setSessionStartedAt(null); setSessionElapsedSeconds(0);
     setPlayerExerciseIndex(0); setPlayerSetNumber(1); setPlayerPaused(false);
     setRestSeconds(0); setRestRunning(false);
     const timed = (exerciseGuides[activeItems[0]]?.target ?? '').match(/(\d+)[–-](\d+) sec/);
     setPlayerCountdown(timed ? Number(timed[2]) : 0);
     setPlayerTimerStarted(false);
-    setPlayerStage('exercise'); setPlayerActive(true);
+    setPlayerStage('ready'); setPlayerActive(true);
+  }
+
+  function beginGuidedExercise() {
+    setWorkoutStarted(true);
+    setSessionStartedAt(Date.now());
+    setPlayerStage('exercise');
   }
 
   async function completeGuidedSet() {
@@ -699,8 +705,8 @@ export default function App() {
     setDone(next);
     if (shouldComplete) { setRestSeconds(60); setRestRunning(true); }
     localStorage.setItem(localKey, JSON.stringify(next));
-    localStorage.setItem('formforge-set-reps-v1', JSON.stringify(setReps));
-    if (!user || !supabase) { localStorage.setItem(localKey, JSON.stringify(next)); localStorage.setItem('formforge-set-reps-v1', JSON.stringify(setReps)); return; }
+    localStorage.setItem('formforge-set-reps-v1', JSON.stringify(repsOverride ? { ...setReps, [key]: repsOverride } : setReps));
+    if (!user || !supabase) { localStorage.setItem(localKey, JSON.stringify(next)); localStorage.setItem('formforge-set-reps-v1', JSON.stringify(repsOverride ? { ...setReps, [key]: repsOverride } : setReps)); return; }
     setSyncMessage('Saving your set…');
     try {
       const dayKey = `day-${day + 1}`;
@@ -739,7 +745,8 @@ export default function App() {
       {playerActive && <section className="guided-player" aria-label="Guided workout">
         <div className="guided-topbar"><button onClick={() => { setPlayerActive(false); setWorkoutStarted(false); setSessionStartedAt(null); }}>← Exit</button><span>FORMFORGE · LIVE SESSION</span><span>{String(Math.floor(sessionElapsedSeconds/60)).padStart(2,'0')}:{String(sessionElapsedSeconds%60).padStart(2,'0')}</span></div>
         <div className="guided-progress"><span style={{width:playerStage==='complete'?'100%':`${Math.round(((playerExerciseIndex+(playerSetNumber-1)/3)/activeItems.length)*100)}%`}}/></div>
-        {playerStage==='complete' ? <div className="guided-center"><p className="eyebrow">SESSION COMPLETE</p><div className="guided-count">✓</div><h1>That’s the work.</h1><p>You completed this session. Take a moment to cool down.</p><button className="primary wide" onClick={()=>void finishWorkout()}>Save workout & review <ArrowRight size={18}/></button></div>
+        {playerStage==='ready' ? <div className="guided-center"><p className="eyebrow">YOUR SESSION IS READY</p><h1>{current.name}</h1><p>{activeItems.length} movements · 3 sets each · around {displayedSessionMinutes} minutes. We’ll guide you one step at a time.</p><div className="guided-ready-list">{activeItems.map((name,index)=><div key={name}><span>0{index+1}</span><b>{name}</b><small>{(exerciseGuides[name]?.target??'3 sets').replace(/^3 sets · /,'')}</small></div>)}</div><button className="primary wide" onClick={beginGuidedExercise}>Let’s start <ArrowRight size={18}/></button></div>
+        : playerStage==='complete' ? <div className="guided-center"><p className="eyebrow">SESSION COMPLETE</p><div className="guided-count">✓</div><h1>That’s the work.</h1><p>You completed this session. Take a moment to cool down.</p><button className="primary wide" onClick={()=>void finishWorkout()}>Save workout & review <ArrowRight size={18}/></button></div>
         : playerStage==='rest' ? <div className="guided-center"><p className="eyebrow">RECOVERY</p><h1>Catch your breath.</h1><div className="guided-count">{String(Math.floor(restSeconds/60)).padStart(2,'0')}:{String(restSeconds%60).padStart(2,'0')}</div><p>Next: {activeItems[playerExerciseIndex]} · Set {playerSetNumber<3?playerSetNumber+1:'next movement'}</p><div className="guided-actions"><button className="secondary" onClick={()=>{setRestSeconds(v=>v+30);setRestRunning(true);}}>+30 sec</button><button className="primary" onClick={()=>{setRestSeconds(0);setRestRunning(false);}}>Skip rest</button></div></div>
         : <div className="guided-exercise"><div className="guided-meta"><span>EXERCISE {playerExerciseIndex+1} OF {activeItems.length}</span><span>SET {playerSetNumber} OF 3</span></div><h1>{activeItems[playerExerciseIndex]}</h1>
           {exerciseVisuals[activeItems[playerExerciseIndex]] && <div className="guided-visual">{exerciseVisuals[activeItems[playerExerciseIndex]].main ? <img src={`https://raw.githubusercontent.com/RepDB/exercise-dataset/main/images/flat/${exerciseVisuals[activeItems[playerExerciseIndex]].main}`} alt="Movement reference"/> : <><img src={`https://raw.githubusercontent.com/RepDB/exercise-dataset/main/images/flat/${exerciseVisuals[activeItems[playerExerciseIndex]].start}`} alt="Starting position"/><img src={`https://raw.githubusercontent.com/RepDB/exercise-dataset/main/images/flat/${exerciseVisuals[activeItems[playerExerciseIndex]].peak}`} alt="Finishing position"/></>}</div>}
