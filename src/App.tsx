@@ -29,7 +29,6 @@ const exerciseVisuals: Record<string, { start?: string; peak?: string; main?: st
 const exerciseAnimations: Record<string, string> = {
   'Push-ups': 'push-up',
   'Pike push-ups': 'pike-push-up',
-  'Forearm plank': 'forearm-plank',
   'Superman hold': 'superman-hold',
   'Bird dog': 'bird-dog',
   'Bodyweight squats': 'bodyweight-squat',
