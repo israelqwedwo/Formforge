@@ -41,7 +41,7 @@ npm run build
 ## Exercise media and music
 
 - Exercise demonstrations: [Open Exercises Dataset](https://github.com/laurentwu/open-exercises-dataset) by Laurent Wu, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). FormForge adapts the exercise-to-animation mapping.
-- Primary soundtrack: “Sports Highlights” by Ahjay Stelino, sourced from [Mixkit's free sports music library](https://mixkit.co/free-stock-music/tag/sports/), under the Mixkit License.
+- Primary soundtrack: “Joyfully” by MintoDog, sourced from [OpenGameArt](https://opengameart.org/content/joyfully), under CC0 1.0. FormForge uses the seamless loop.
 - Backup soundtrack: “Diamond Race” by iamoneabe, from [OpenGameArt](https://opengameart.org/content/diamond-race), under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 - Legacy still exercise illustrations retain their RepDB attribution in the app.
 
