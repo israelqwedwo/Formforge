@@ -433,7 +433,7 @@ export default function App() {
     else {
       setMusicEnabled(true);
       const audio = musicAudioRef.current;
-      if (audio) { audio.volume = musicVolume; void audio.play().then(() => setMusicStatus(customMusicName || 'Diamond Race')).catch(() => setMusicStatus('Tap play to start your soundtrack')); }
+      if (audio) { audio.volume = musicVolume; void audio.play().then(() => setMusicStatus(customMusicName || (usePrimarySoundtrack ? 'Joyfully' : 'Diamond Race'))).catch(() => setMusicStatus('Tap play to start your soundtrack')); }
     }
   }
   function chooseWorkoutMusic(file?: File) {
