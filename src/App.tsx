@@ -473,7 +473,7 @@ export default function App() {
     else if (playerExerciseIndex < activeItems.length - 1) { setPlayerExerciseIndex(value => value + 1); setPlayerSetNumber(1); }
     else { setPlayerStage('complete'); return; }
     const nextIndex = playerSetNumber === 3 ? playerExerciseIndex + 1 : playerExerciseIndex;
-    const timed = (exerciseGuides[activeItems[nextIndex]]?.target ?? '').match(/(\d+)[–-](\d+) sec/);
+    const timed = prescribedTarget(activeItems[nextIndex]).match(/(\d+)[–-](\d+) sec/);
     setPlayerCountdown(timed ? Number(timed[2]) : 0);
     setPlayerTimerStarted(false);
     setPlayerStage('exercise');
@@ -737,7 +737,7 @@ export default function App() {
 
   useEffect(() => {
     if (!playerActive || !voiceEnabled || playerStage !== 'exercise' || !playerTimerStarted || playerCountdown < 1) return;
-    const target = exerciseGuides[activeItems[playerExerciseIndex]]?.target ?? '';
+    const target = prescribedTarget(activeItems[playerExerciseIndex]);
     const duration = Number(target.match(/(\\d+)[–-](\\d+) sec/)?.[2] ?? 0);
     if (duration > 20 && playerCountdown === Math.ceil(duration / 2)) speakCoachSequence(['Halfway there.', 'Check your posture. Keep your breathing steady.']);
     else if (playerCountdown === 10) speakCoachSequence(['Ten seconds left.', 'Stay strong and keep the movement controlled.']);
@@ -774,7 +774,7 @@ export default function App() {
     setWorkoutStarted(false); setSessionStartedAt(null); setSessionElapsedSeconds(0);
     setPlayerExerciseIndex(0); setPlayerSetNumber(1); setPlayerPaused(false);
     setRestSeconds(0); setRestRunning(false);
-    const timed = (exerciseGuides[activeItems[0]]?.target ?? '').match(/(\d+)[–-](\d+) sec/);
+    const timed = prescribedTarget(activeItems[0]).match(/(\d+)[–-](\d+) sec/);
     setPlayerCountdown(timed ? Number(timed[2]) : 0);
     setPlayerTimerStarted(false); setPreStartCountdown(0); setPlayerSetStarted(false);
     setPlayerStage('ready'); setPlayerActive(true);
@@ -805,7 +805,7 @@ export default function App() {
     if (playerExerciseIndex < activeItems.length - 1) {
       const nextIndex = playerExerciseIndex + 1;
       setPlayerExerciseIndex(nextIndex); setPlayerSetNumber(1);
-      const timed = (exerciseGuides[activeItems[nextIndex]]?.target ?? '').match(/(\d+)[–-](\d+) sec/);
+      const timed = prescribedTarget(activeItems[nextIndex]).match(/(\d+)[–-](\d+) sec/);
       setPlayerCountdown(timed ? Number(timed[2]) : 0); setPlayerTimerStarted(false); setPlayerSetStarted(false); setPlayerStage('exercise');
     } else setPlayerStage('complete');
   }
@@ -920,7 +920,7 @@ export default function App() {
         <div className="coach-live-cue" aria-live="polite"><span>COACH</span><strong>{coachCue}</strong></div>
         <div className="guided-voice-settings"><label>COACH VOICE<select value={selectedVoiceURI} onChange={event=>{setSelectedVoiceURI(event.target.value);localStorage.setItem('formforge-voice-choice-v1',event.target.value);}}><option value="">Best available voice</option>{availableVoices.map(voice=><option key={voice.voiceURI} value={voice.voiceURI}>{voice.name} · {voice.lang}</option>)}</select></label><span>Coach cues are spaced out to feel more natural.</span></div>
         <div className="guided-progress"><span style={{width:playerStage==='complete'?'100%':`${Math.round(((playerExerciseIndex+(playerSetNumber-1)/3)/activeItems.length)*100)}%`}}/></div>
-        {playerStage==='ready' ? <div className="guided-center"><p className="eyebrow">YOUR SESSION IS READY</p><h1>{current.name}</h1><p>{activeItems.length} movements · 3 sets each · around {displayedSessionMinutes} minutes. We’ll guide you one step at a time.</p><div className="guided-ready-list">{activeItems.map((name,index)=><div key={name}><span>0{index+1}</span><b>{name}</b><small>{(exerciseGuides[name]?.target??'3 sets').replace(/^3 sets · /,'')}</small></div>)}</div><button className="primary wide" onClick={beginGuidedExercise}>Let’s start <ArrowRight size={18}/></button></div>
+        {playerStage==='ready' ? <div className="guided-center"><p className="eyebrow">YOUR SESSION IS READY</p><h1>{current.name}</h1><p>{activeItems.length} movements · 3 sets each · around {displayedSessionMinutes} minutes. We’ll guide you one step at a time.</p><div className="guided-ready-list">{activeItems.map((name,index)=><div key={name}><span>0{index+1}</span><b>{name}</b><small>{prescribedTarget(name).replace(/^3 sets · /,'')}</small></div>)}</div><button className="primary wide" onClick={beginGuidedExercise}>Let’s start <ArrowRight size={18}/></button></div>
         : playerStage==='complete' ? <div className="guided-center"><p className="eyebrow">SESSION COMPLETE</p><div className="guided-count">✓</div><h1>That’s the work.</h1><p>You completed this session. Take a moment to cool down.</p><button className="primary wide" onClick={()=>void finishWorkout()}>Save workout & review <ArrowRight size={18}/></button></div>
         : playerStage==='celebration' ? <div className="guided-center guided-celebration"><div className="celebration-sparkles" aria-hidden="true"><span>✦</span><span>✧</span><span>✦</span><span>✧</span><span>✦</span></div><div className="celebration-medal"><span>✓</span></div><p className="eyebrow">MOVEMENT COMPLETE</p><h1>Brilliant work!</h1><p>You finished all 3 sets of <strong>{activeItems[playerExerciseIndex]}</strong>. Every rep is progress. Take a breath — you earned this.</p><div className="celebration-reward"><span>+1</span><div><strong>Movement mastered</strong><small>One more step towards your goal</small></div></div><button className="primary wide" onClick={()=>{if(playerExerciseIndex===activeItems.length-1){setPlayerStage('complete');}else{setPlayerStage('rest');setRestSeconds(60);setRestRunning(true);}}}>{playerExerciseIndex===activeItems.length-1?'Finish workout':'Take a 60-second rest'} <ArrowRight size={18}/></button></div>
         : playerStage==='rest' ? <div className="guided-center"><p className="eyebrow">RECOVERY</p><h1>Catch your breath.</h1><div className="guided-count">{String(Math.floor(restSeconds/60)).padStart(2,'0')}:{String(restSeconds%60).padStart(2,'0')}</div><p>Next: {activeItems[playerExerciseIndex]} · Set {playerSetNumber<3?playerSetNumber+1:'next movement'}</p><div className="guided-actions"><button className="secondary" onClick={()=>setRestRunning(v=>!v)}>{restRunning?'Pause rest':'Resume rest'}</button><button className="secondary" onClick={()=>{setRestSeconds(v=>v+30);setRestRunning(true);}}>+30 sec</button><button className="primary" onClick={()=>{setRestSeconds(0);setRestRunning(false);}}>Skip rest</button></div></div>
