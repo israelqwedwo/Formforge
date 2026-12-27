@@ -843,6 +843,23 @@ export default function App() {
     workoutHistory.reduce((total, session) => total + (session.duration_seconds ?? 0), 0) / 60
   ), [workoutHistory]);
   const weeklyGoalPercent = Math.min(100, Math.round((weeklySessionCount / Math.max(1, trainingDays)) * 100));
+  const forgeScore = Math.min(100, Math.round((done.length / Math.max(1, 4 * scheduledDayIndexes.length * (sessionLengthMinutes <= 20 ? 3 : 4) * 3)) * 100));
+  const currentStreak = useMemo(() => {
+    const completedDates = [...new Set(workoutHistory.filter(session => session.completed_at).map(session => new Date(session.completed_at as string).toISOString().slice(0, 10)))].sort().reverse();
+    if (!completedDates.length) return 0;
+    const today = new Date(); today.setUTCHours(0, 0, 0, 0);
+    const todayKey = today.toISOString().slice(0, 10);
+    const yesterday = new Date(today.getTime() - 86400000).toISOString().slice(0, 10);
+    if (completedDates[0] !== todayKey && completedDates[0] !== yesterday) return 0;
+    let streak = 0;
+    let expected = new Date(completedDates[0] + 'T00:00:00.000Z');
+    for (const date of completedDates) {
+      if (date !== expected.toISOString().slice(0, 10)) break;
+      streak++;
+      expected = new Date(expected.getTime() - 86400000);
+    }
+    return streak;
+  }, [workoutHistory]);
 
   function startGuidedWorkout() {
     setWorkoutStarted(false); setSessionStartedAt(null); setSessionElapsedSeconds(0);
@@ -1023,17 +1040,22 @@ export default function App() {
       </section>}
       {tab === 'home' && <>
         <section className="ff-welcome">
-          <div><p className="ff-kicker">YOUR TRAINING SPACE</p><h1>Welcome back{profileName.trim() ? `, ${profileName.trim().split(/\\s+/)[0]}` : ''}.</h1><p>A little progress, every time you show up.</p></div>
+          <div><p className="ff-kicker">WELCOME BACK</p><h1>Welcome back{profileName.trim() ? `, ${profileName.trim().split(/\\s+/)[0]}` : ''}</h1><p className="ff-home-mantra">SMALL STEPS. STRONGER YOU.</p></div>
           <button className="ff-profile" onClick={() => setTab('profile')} aria-label="Open profile">{profileName.trim() ? profileName.trim().slice(0,1).toUpperCase() : <UserRound size={19}/>}</button>
+        </section>
+        <section className="ff-home-momentum" aria-label="Training score and streak">
+          <div className="ff-score-wrap"><div className="ff-score-ring" style={{'--score': forgeScore} as React.CSSProperties}><strong>{forgeScore}</strong></div><span>FORGE SCORE</span></div>
+          <div className="ff-streak-card"><Flame size={22}/><strong>{currentStreak} DAY{currentStreak===1?'':'S'} STREAK</strong><span>{currentStreak ? "Don't break the chain" : 'Your next session starts the chain'}</span></div>
         </section>
         <section className="ff-next-session">
           <div className="ff-session-photo">
             <img src="https://images.unsplash.com/photo-1597347409198-f190c008a3bd?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=80&w=1600" alt="Athlete preparing for a strength workout" fetchPriority="high" />
-            <span>UP NEXT</span>
+            <span>YOUR NEXT SESSION</span>
           </div>
           <div className="ff-session-info">
-            <div><p className="ff-kicker">TODAY’S SESSION</p><h2>{days[0].name}</h2><p>{days[0].focus}</p></div>
-            <div className="ff-session-footer"><span><Clock3 size={15}/>{Math.min(days[0].minutes, sessionLengthMinutes)} min</span><button className="ff-start-button" onClick={() => { setDay(0); setTab('plan'); }}>View workout <ArrowRight size={16}/></button></div>
+            <div><p className="ff-kicker">DAY 01 · UPPER BODY</p><h2>{days[0].name}</h2><p>{days[0].focus}</p></div>
+            <div className="ff-session-meta"><span><Clock3 size={15}/>{Math.min(days[0].minutes, sessionLengthMinutes)} MIN</span><span>CHEST / TRICEPS</span></div>
+            <button className="primary wide ff-start-guided" onClick={() => { setDay(0); startGuidedWorkout(); }}>Start Guided Workout <ArrowRight size={17}/></button>
           </div>
         </section>
         <section className="ff-week">
@@ -1048,7 +1070,7 @@ export default function App() {
         </section>
         <section className="ff-plan">
           <div className="ff-plan-heading"><div><p className="ff-kicker">BUILT AROUND YOU</p><h2>This week’s plan</h2></div><button onClick={() => setTab('plan')}>Full plan <ArrowRight size={15}/></button></div>
-          <div className="ff-plan-list">{scheduledDayIndexes.map((i, index) => { const d = days[i]; return <button className="ff-plan-row" key={d.name} onClick={() => { setDay(i); setTab('plan'); }}><span className="ff-plan-number">0{index + 1}</span><span className="ff-plan-copy"><b>{d.name}</b><small>{d.focus}</small></span><span className="ff-plan-duration">{Math.min(d.minutes, sessionLengthMinutes)} MIN</span><ArrowRight size={16}/></button>; })}</div>
+          <div className="ff-plan-list">{scheduledDayIndexes.map((i, index) => { const d = days[i]; const plannedItems = d.items.slice(0, sessionLengthMinutes <= 20 ? 3 : d.items.length); const finished = plannedItems.filter(item => [1,2,3].every(setNumber => done.includes(`${progressKey(week - 1, i, item)}:${setNumber}`))).length; return <button className="ff-plan-row" key={d.name} onClick={() => { setDay(i); setTab('plan'); }}><span className="ff-plan-number">0{index + 1}</span><span className="ff-plan-copy"><b>{d.name}</b><small>{d.focus}</small></span><span className="ff-plan-progress">{finished}/{plannedItems.length}</span><ArrowRight size={16}/></button>; })}</div>
         </section>
       </>}
 
