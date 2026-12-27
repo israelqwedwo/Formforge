@@ -1022,32 +1022,33 @@ export default function App() {
         </div>}
       </section>}
       {tab === 'home' && <>
-        <section className="home-welcome">
-          <div><p className="eyebrow">FORMFORGE / YOUR TRAINING</p><h1>Welcome back{profileName.trim() ? `, ${profileName.trim().split(/\\s+/)[0]}` : ''}.</h1><p>Your next session is ready when you are.</p></div>
-          <button className="home-profile-shortcut" onClick={() => setTab('profile')} aria-label="Open profile">{profileName.trim() ? profileName.trim().slice(0,1).toUpperCase() : <UserRound size={19}/>}</button>
+        <section className="ff-welcome">
+          <div><p className="ff-kicker">YOUR TRAINING SPACE</p><h1>Welcome back{profileName.trim() ? `, ${profileName.trim().split(/\\s+/)[0]}` : ''}.</h1><p>A little progress, every time you show up.</p></div>
+          <button className="ff-profile" onClick={() => setTab('profile')} aria-label="Open profile">{profileName.trim() ? profileName.trim().slice(0,1).toUpperCase() : <UserRound size={19}/>}</button>
         </section>
-        <section className="home-feature">
-          <img className="home-feature-image" src="https://images.unsplash.com/photo-1597347409198-f190c008a3bd?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=80&w=1600" alt="Athlete preparing for a strength workout" fetchPriority="high" />
-          <div className="home-feature-content">
-            <span className="feature-kicker">YOUR NEXT SESSION</span>
-            <h2>{days[0].name}</h2>
-            <p>{days[0].focus} <span>·</span> {Math.min(days[0].minutes, sessionLengthMinutes)} min</p>
-            <button className="primary" onClick={() => { setDay(0); setTab('plan'); }}>View workout <ArrowRight size={16} /></button>
+        <section className="ff-next-session">
+          <div className="ff-session-photo">
+            <img src="https://images.unsplash.com/photo-1597347409198-f190c008a3bd?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=80&w=1600" alt="Athlete preparing for a strength workout" fetchPriority="high" />
+            <span>UP NEXT</span>
+          </div>
+          <div className="ff-session-info">
+            <div><p className="ff-kicker">TODAY’S SESSION</p><h2>{days[0].name}</h2><p>{days[0].focus}</p></div>
+            <div className="ff-session-footer"><span><Clock3 size={15}/>{Math.min(days[0].minutes, sessionLengthMinutes)} min</span><button className="ff-start-button" onClick={() => { setDay(0); setTab('plan'); }}>View workout <ArrowRight size={16}/></button></div>
           </div>
         </section>
-        <section className="home-week-card">
-          <div className="home-week-heading"><div><p className="eyebrow">THIS WEEK</p><h2>{weeklySessionCount} <span>/ {trainingDays}</span></h2></div><button className="text-btn" onClick={() => setTab('progress')}>View progress <ArrowRight size={14}/></button></div>
-          <div className="home-week-track"><span style={{width: weeklyGoalPercent + '%'}}/></div>
-          <p className="home-week-note">{weeklySessionCount >= trainingDays ? 'Weekly target reached.' : `${trainingDays - weeklySessionCount} sessions left in your weekly target.`}</p>
+        <section className="ff-week">
+          <div className="ff-week-top"><div><p className="ff-kicker">WEEKLY COMMITMENT</p><h2>{weeklySessionCount}<span> / {trainingDays} sessions</span></h2></div><button onClick={() => setTab('progress')}>Progress <ArrowRight size={14}/></button></div>
+          <div className="ff-week-track"><span style={{width: weeklyGoalPercent + '%'}}/></div>
+          <p>{weeklySessionCount >= trainingDays ? 'You reached your weekly target. Excellent work.' : `${trainingDays - weeklySessionCount} sessions to reach your weekly target.`}</p>
         </section>
-        <section className="home-metrics">
-          <div><strong>{completed}</strong><small>Exercises completed</small></div>
-          <div><strong>{totalTrainingMinutes}<i> min</i></strong><small>Total training time</small></div>
-          <div><strong>{workoutHistory.length}</strong><small>Sessions completed</small></div>
+        <section className="ff-stats">
+          <div><strong>{completed}</strong><span>Exercises done</span></div>
+          <div><strong>{totalTrainingMinutes}<i> min</i></strong><span>Training time</span></div>
+          <div><strong>{workoutHistory.length}</strong><span>Sessions done</span></div>
         </section>
-        <section className="section home-schedule">
-          <div className="section-head"><div><p className="eyebrow">YOUR PROGRAMME</p><h2>This week’s plan</h2></div><button className="text-btn" onClick={() => setTab('plan')}>Full plan <ArrowRight size={14} /></button></div>
-          <div className="home-schedule-list">{scheduledDayIndexes.map((i, index) => { const d = days[i]; return <button className="home-schedule-item" key={d.name} onClick={() => { setDay(i); setTab('plan'); }}><span className="home-schedule-index">0{index + 1}</span><span className="home-schedule-copy"><b>{d.name}</b><small>{d.focus}</small></span><span className="home-schedule-time">{Math.min(d.minutes, sessionLengthMinutes)} MIN</span><ArrowRight size={15}/></button>; })}</div>
+        <section className="ff-plan">
+          <div className="ff-plan-heading"><div><p className="ff-kicker">BUILT AROUND YOU</p><h2>This week’s plan</h2></div><button onClick={() => setTab('plan')}>Full plan <ArrowRight size={15}/></button></div>
+          <div className="ff-plan-list">{scheduledDayIndexes.map((i, index) => { const d = days[i]; return <button className="ff-plan-row" key={d.name} onClick={() => { setDay(i); setTab('plan'); }}><span className="ff-plan-number">0{index + 1}</span><span className="ff-plan-copy"><b>{d.name}</b><small>{d.focus}</small></span><span className="ff-plan-duration">{Math.min(d.minutes, sessionLengthMinutes)} MIN</span><ArrowRight size={16}/></button>; })}</div>
         </section>
       </>}
 
