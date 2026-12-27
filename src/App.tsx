@@ -1040,7 +1040,7 @@ export default function App() {
         </section>
         <section className="home-week-card">
           <div className="home-week-copy"><p className="eyebrow">YOUR WEEKLY MOMENTUM</p><h2>{weeklySessionCount >= trainingDays ? 'You hit your weekly goal.' : 'You’re building consistency.'}</h2><p>{weeklySessionCount} of {trainingDays} planned sessions completed. Keep showing up at your own pace.</p><button className="text-btn" onClick={() => setTab('progress')}>See your progress <ArrowRight size={14}/></button></div>
-          <div className="home-week-ring" style={{'--progress': weeklyGoalPercent + '%'} as React.CSSProperties}><strong>{weeklyGoalPercent}%</strong><span>THIS WEEK</span></div>
+          <div className="home-week-ring" style={{background: `conic-gradient(var(--lime) ${weeklyGoalPercent}%, #2b392e 0)`}}><strong>{weeklyGoalPercent}%</strong><span>THIS WEEK</span></div>
         </section>
         <section className="home-metrics">
           <div><span className="home-metric-icon"><Dumbbell size={16}/></span><strong>{completed}</strong><small>Exercises logged</small></div>
