@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { BookOpen, Activity, ArrowRight, Bookmark, Camera, Check, CalendarDays, ChevronLeft, Clock3, Dumbbell, Eye, EyeOff, Flame, Home, LockKeyhole, LogOut, Ruler, Scale, Search, Sparkles, Target, TrendingUp, UserRound, Volume2, VolumeX } from 'lucide-react';
@@ -321,6 +321,10 @@ export default function App() {
   const [playerCountdown, setPlayerCountdown] = useState(0);
   const [playerTimerStarted, setPlayerTimerStarted] = useState(false);
   const [voiceEnabled, setVoiceEnabled] = useState(() => localStorage.getItem('formforge-voice-coach-v1') !== 'false');
+  const [availableVoices, setAvailableVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [selectedVoiceURI, setSelectedVoiceURI] = useState(() => localStorage.getItem('formforge-voice-choice-v1') || '');
+  const [musicUrl, setMusicUrl] = useState(''); const [musicName, setMusicName] = useState(''); const [musicEnabled, setMusicEnabled] = useState(false); const [musicVolume, setMusicVolume] = useState(0.28);
+  const musicRef = useRef<HTMLAudioElement | null>(null); const [preStartCountdown, setPreStartCountdown] = useState(0);
 
   const [expandedExercise, setExpandedExercise] = useState<string | null>(null);
   const [setReps, setSetReps] = useState<Record<string, string>>({});
@@ -346,16 +350,33 @@ export default function App() {
     if (!voiceEnabled || typeof window === 'undefined' || !('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) return;
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(message);
-    utterance.rate = 0.94;
-    utterance.pitch = 1;
-    utterance.volume = 1;
+    utterance.rate = 0.88; utterance.pitch = 1.02; utterance.volume = 1;
     const voices = window.speechSynthesis.getVoices();
-    const preferredVoice = voices.find(voice => voice.lang.toLowerCase() === 'en-gh')
+    const preferredVoice = voices.find(voice => voice.voiceURI === selectedVoiceURI)
+      ?? voices.find(voice => /samantha|daniel|ava|serena|google.*(uk|us).*english/i.test(voice.name))
       ?? voices.find(voice => voice.lang.toLowerCase() === 'en-gb')
       ?? voices.find(voice => voice.lang.toLowerCase().startsWith('en-'));
     if (preferredVoice) utterance.voice = preferredVoice;
     window.speechSynthesis.speak(utterance);
   }
+
+  useEffect(() => {
+    if (!('speechSynthesis' in window)) return;
+    const refresh = () => setAvailableVoices(window.speechSynthesis.getVoices().filter(voice => voice.lang.toLowerCase().startsWith('en')));
+    refresh(); window.speechSynthesis.addEventListener?.('voiceschanged', refresh);
+    return () => window.speechSynthesis.removeEventListener?.('voiceschanged', refresh);
+  }, []);
+  useEffect(() => {
+    const audio = musicRef.current; if (!audio) return;
+    audio.volume = musicVolume;
+    if (musicEnabled && musicUrl) void audio.play().catch(() => setMusicEnabled(false)); else audio.pause();
+  }, [musicEnabled, musicUrl, musicVolume]);
+  function chooseWorkoutMusic(file?: File) {
+    if (!file) return;
+    if (musicUrl) URL.revokeObjectURL(musicUrl);
+    setMusicUrl(URL.createObjectURL(file)); setMusicName(file.name); setMusicEnabled(true);
+  }
+  useEffect(() => () => { if (musicUrl) URL.revokeObjectURL(musicUrl); }, [musicUrl]);
 
   function toggleVoiceCoach() {
     const next = !voiceEnabled;
@@ -623,12 +644,19 @@ export default function App() {
     const movement = activeItems[playerExerciseIndex];
     if (playerStage === 'ready') speakCoach(`Welcome to ${current.name}. Your workout is ready. Let's begin when you're comfortable.`);
     else if (playerStage === 'exercise' && movement) {
-      const guide = exerciseGuides[movement];
-      speakCoach(`${movement}. Set ${playerSetNumber} of 3. ${guide?.coaching ?? 'Move with control and breathe steadily.'}`);
+      const detail = exerciseTechnique[movement]; const guide = exerciseGuides[movement];
+      speakCoach(`${movement}. Set ${playerSetNumber} of 3. ${detail?.setup ?? guide?.coaching ?? 'Move with control.'} Common mistake: ${detail?.watch ?? 'Avoid rushing.'} Adjustment: ${guide?.coaching ?? 'Slow down and stay controlled.'} You can do this.`);
     } else if (playerStage === 'rest') speakCoach(`Well done. Take a moment to recover. ${restSeconds > 0 ? 'Your rest timer is running.' : 'Get ready for the next set.'}`);
     else if (playerStage === 'celebration' && movement) speakCoach(`Brilliant work. You completed all three sets of ${movement}. You are making progress. Take a well-earned rest.`);
     else if (playerStage === 'complete') speakCoach('Workout complete. You showed up for yourself today. Take a moment to be proud of your effort.');
   }, [playerActive, playerStage, playerExerciseIndex, playerSetNumber, voiceEnabled]);
+
+  useEffect(() => {
+    if (!playerActive || preStartCountdown <= 0) return;
+    speakCoach(preStartCountdown === 3 ? 'Get ready.' : String(preStartCountdown));
+    const timer = window.setTimeout(() => { if (preStartCountdown === 1) { setPreStartCountdown(0); setPlayerTimerStarted(true); speakCoach('Let’s go. You’ve got this.'); } else setPreStartCountdown(value => value - 1); }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [playerActive, preStartCountdown]);
 
   useEffect(() => {
     if (!playerActive || !voiceEnabled || playerStage !== 'exercise' || !playerTimerStarted || playerCountdown < 1 || playerCountdown > 3) return;
@@ -663,7 +691,7 @@ export default function App() {
     setRestSeconds(0); setRestRunning(false);
     const timed = (exerciseGuides[activeItems[0]]?.target ?? '').match(/(\d+)[–-](\d+) sec/);
     setPlayerCountdown(timed ? Number(timed[2]) : 0);
-    setPlayerTimerStarted(false);
+    setPlayerTimerStarted(false); setPreStartCountdown(0);
     setPlayerStage('ready'); setPlayerActive(true);
   }
 
@@ -803,6 +831,9 @@ export default function App() {
     <main>
       {playerActive && <section className="guided-player" aria-label="Guided workout">
         <div className="guided-topbar"><button onClick={() => { setPlayerActive(false); setWorkoutStarted(false); setSessionStartedAt(null); if ('speechSynthesis' in window) window.speechSynthesis.cancel(); }}>← Exit</button><span className="guided-live-label">FORMFORGE · LIVE SESSION</span><button type="button" className={`guided-voice-toggle ${voiceEnabled ? 'voice-on' : ''}`} onClick={toggleVoiceCoach} aria-label={voiceEnabled ? 'Turn voice coach off' : 'Turn voice coach on'} title={voiceEnabled ? 'Voice coach on' : 'Voice coach off'}>{voiceEnabled ? <Volume2 size={16}/> : <VolumeX size={16}/>}<span>{voiceEnabled ? 'VOICE ON' : 'VOICE OFF'}</span></button><div className="guided-elapsed"><small>WORKOUT TIME</small><strong>{String(Math.floor(sessionElapsedSeconds/60)).padStart(2,'0')}:{String(sessionElapsedSeconds%60).padStart(2,'0')}</strong></div></div>
+        <audio ref={musicRef} src={musicUrl || undefined} loop preload="none" />
+        <div className="guided-music-panel"><div className="music-title"><span className="eyebrow">WORKOUT SOUNDTRACK</span><strong>{musicName || 'Add your own music'}</strong></div><label className="music-upload">{musicName ? 'Change track' : 'Choose music'}<input type="file" accept="audio/*" onChange={event => chooseWorkoutMusic(event.target.files?.[0])}/></label>{musicUrl && <><button className="music-play" onClick={()=>setMusicEnabled(value=>!value)}>{musicEnabled?'Pause':'Play'}</button><label className="music-volume">VOL<input aria-label="Music volume" type="range" min="0" max="1" step="0.05" value={musicVolume} onChange={event=>setMusicVolume(Number(event.target.value))}/></label>}</div>
+        <div className="guided-voice-settings"><label>COACH VOICE<select value={selectedVoiceURI} onChange={event=>{setSelectedVoiceURI(event.target.value);localStorage.setItem('formforge-voice-choice-v1',event.target.value);}}><option value="">Best available voice</option>{availableVoices.map(voice=><option key={voice.voiceURI} value={voice.voiceURI}>{voice.name} · {voice.lang}</option>)}</select></label><a href="https://pixabay.com/music/" target="_blank" rel="noreferrer">Free music library ↗</a></div>
         <div className="guided-progress"><span style={{width:playerStage==='complete'?'100%':`${Math.round(((playerExerciseIndex+(playerSetNumber-1)/3)/activeItems.length)*100)}%`}}/></div>
         {playerStage==='ready' ? <div className="guided-center"><p className="eyebrow">YOUR SESSION IS READY</p><h1>{current.name}</h1><p>{activeItems.length} movements · 3 sets each · around {displayedSessionMinutes} minutes. We’ll guide you one step at a time.</p><div className="guided-ready-list">{activeItems.map((name,index)=><div key={name}><span>0{index+1}</span><b>{name}</b><small>{(exerciseGuides[name]?.target??'3 sets').replace(/^3 sets · /,'')}</small></div>)}</div><button className="primary wide" onClick={beginGuidedExercise}>Let’s start <ArrowRight size={18}/></button></div>
         : playerStage==='complete' ? <div className="guided-center"><p className="eyebrow">SESSION COMPLETE</p><div className="guided-count">✓</div><h1>That’s the work.</h1><p>You completed this session. Take a moment to cool down.</p><button className="primary wide" onClick={()=>void finishWorkout()}>Save workout & review <ArrowRight size={18}/></button></div>
@@ -811,9 +842,9 @@ export default function App() {
         : <div className="guided-exercise"><div className="guided-meta"><span>EXERCISE {playerExerciseIndex+1} OF {activeItems.length}</span><span>SET {playerSetNumber} OF 3</span></div><h1>{activeItems[playerExerciseIndex]}</h1>
           {exerciseAnimations[activeItems[playerExerciseIndex]] ? <div className="guided-visual guided-animated-visual"><img src={`https://raw.githubusercontent.com/laurentwu/open-exercises-dataset/main/media/${exerciseAnimations[activeItems[playerExerciseIndex]]}.webp`} alt={`${activeItems[playerExerciseIndex]} animated movement demonstration`} /><span>ANIMATED MOVEMENT GUIDE</span></div> : exerciseVisuals[activeItems[playerExerciseIndex]] && <div className="guided-visual">{exerciseVisuals[activeItems[playerExerciseIndex]].main ? <img src={`https://raw.githubusercontent.com/RepDB/exercise-dataset/main/images/flat/${exerciseVisuals[activeItems[playerExerciseIndex]].main}`} alt="Movement reference"/> : <><img src={`https://raw.githubusercontent.com/RepDB/exercise-dataset/main/images/flat/${exerciseVisuals[activeItems[playerExerciseIndex]].start}`} alt="Starting position"/><img src={`https://raw.githubusercontent.com/RepDB/exercise-dataset/main/images/flat/${exerciseVisuals[activeItems[playerExerciseIndex]].peak}`} alt="Finishing position"/></>}</div>}
           <div className="guided-target"><strong>{(exerciseGuides[activeItems[playerExerciseIndex]]?.target??'3 sets · 8–12 reps').replace(/^3 sets · /,'')}</strong><small>TARGET</small></div>
-          {playerCountdown>0 ? <div className="guided-countdown"><strong>{playerCountdown}</strong><small>SECONDS</small></div> : <div className="guided-reps"><strong>Complete your reps</strong><span>Move with control, then mark this set complete.</span></div>}
-          <p className="guided-coaching">{exerciseGuides[activeItems[playerExerciseIndex]]?.coaching}</p>
-          {playerCountdown>0 ? <button className="primary wide" disabled={playerPaused} onClick={()=>setPlayerTimerStarted(true)}>{playerTimerStarted ? 'Timer running…' : 'Start timer'} <ArrowRight size={17}/></button> : <button className="primary wide" onClick={()=>void completeGuidedSet()}>Set complete <Check size={17}/></button>}
+          {preStartCountdown>0 ? <div className="guided-countdown guided-precount"><strong>{preStartCountdown}</strong><small>GET READY</small></div> : playerCountdown>0 ? <div className="guided-countdown"><strong>{playerCountdown}</strong><small>SECONDS</small></div> : <div className="guided-reps"><strong>Complete your reps</strong><span>Move with control, then mark this set complete.</span></div>}
+          <div className="guided-coach-card"><span className="eyebrow">FORM COACH</span><p>{exerciseTechnique[activeItems[playerExerciseIndex]]?.setup}</p><div><b>COMMON MISTAKE</b><span>{exerciseTechnique[activeItems[playerExerciseIndex]]?.watch}</span></div><div><b>YOUR ADJUSTMENT</b><span>{exerciseGuides[activeItems[playerExerciseIndex]]?.coaching}</span></div><div className="coach-encouragement">You do not need perfect reps. Focus on controlled movement and steady breathing.</div></div>
+          {playerCountdown>0 ? <button className="primary wide" disabled={playerPaused} onClick={()=>setPreStartCountdown(3)}>{preStartCountdown > 0 ? `Get ready · ${preStartCountdown}` : playerTimerStarted ? 'Timer running…' : 'Start with 3–2–1'} <ArrowRight size={17}/></button> : <button className="primary wide" onClick={()=>void completeGuidedSet()}>Set complete <Check size={17}/></button>}
           <div className="guided-controls"><button className="secondary" onClick={()=>setPlayerPaused(v=>!v)}>{playerPaused?'Resume':'Pause'}</button><button className="text-btn" onClick={skipGuidedExercise}>Skip exercise <ArrowRight size={15}/></button></div>
         </div>}
       </section>}
