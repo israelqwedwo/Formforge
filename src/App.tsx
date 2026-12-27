@@ -308,6 +308,7 @@ export default function App() {
   const [playerSetNumber, setPlayerSetNumber] = useState(1);
   const [playerPaused, setPlayerPaused] = useState(false);
   const [playerCountdown, setPlayerCountdown] = useState(0);
+  const [playerTimerStarted, setPlayerTimerStarted] = useState(false);
 
   const [expandedExercise, setExpandedExercise] = useState<string | null>(null);
   const [setReps, setSetReps] = useState<Record<string, string>>({});
@@ -339,10 +340,15 @@ export default function App() {
   }, [restRunning, restSeconds]);
 
   useEffect(() => {
-    if (!playerActive || playerPaused || playerStage !== 'exercise' || playerCountdown <= 0) return;
+    if (!playerActive || playerPaused || !playerTimerStarted || playerStage !== 'exercise' || playerCountdown <= 0) return;
     const timer = window.setTimeout(() => setPlayerCountdown(value => Math.max(0, value - 1)), 1000);
     return () => window.clearTimeout(timer);
-  }, [playerActive, playerPaused, playerStage, playerCountdown]);
+  }, [playerActive, playerPaused, playerTimerStarted, playerStage, playerCountdown]);
+
+  useEffect(() => {
+    if (!playerActive || playerStage !== 'exercise' || !playerTimerStarted || playerCountdown !== 0) return;
+    void completeGuidedSet();
+  }, [playerActive, playerStage, playerTimerStarted, playerCountdown]);
 
   useEffect(() => {
     if (!playerActive || playerStage !== 'rest' || restSeconds > 0) return;
@@ -737,7 +743,7 @@ export default function App() {
           <div className="guided-target"><strong>{(exerciseGuides[activeItems[playerExerciseIndex]]?.target??'3 sets · 8–12 reps').replace(/^3 sets · /,'')}</strong><small>TARGET</small></div>
           {playerCountdown>0 ? <div className="guided-countdown"><strong>{playerCountdown}</strong><small>SECONDS</small></div> : <div className="guided-reps"><strong>Complete your reps</strong><span>Move with control, then mark this set complete.</span></div>}
           <p className="guided-coaching">{exerciseGuides[activeItems[playerExerciseIndex]]?.coaching}</p>
-          <button className="primary wide" onClick={()=>void completeGuidedSet()}>{playerCountdown>0?'Complete timed hold':'Set complete'} <Check size={17}/></button>
+          {playerCountdown>0 ? <button className="primary wide" disabled={playerPaused} onClick={()=>setPlayerTimerStarted(true)}>{playerTimerStarted ? 'Timer running…' : 'Start timer'} <ArrowRight size={17}/></button> : <button className="primary wide" onClick={()=>void completeGuidedSet()}>Set complete <Check size={17}/></button>}
           <div className="guided-controls"><button className="secondary" onClick={()=>setPlayerPaused(v=>!v)}>{playerPaused?'Resume':'Pause'}</button><button className="text-btn" onClick={skipGuidedExercise}>Skip exercise <ArrowRight size={15}/></button></div>
         </div>}
       </section>}
