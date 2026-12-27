@@ -548,6 +548,20 @@ export default function App() {
   const activeItems = current.items.slice(0, sessionLengthMinutes <= 20 ? 3 : current.items.length);
   const completed = useMemo(() => new Set(done.map(key => key.split(':').slice(0,3).join(':'))).size, [done]);
   const completedWorkoutDays = useMemo(() => new Set(done.map(key => key.split(':').slice(0,2).join(':'))).size, [done]);
+  const weeklySessionCount = useMemo(() => {
+    const now = new Date();
+    const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
+    return workoutHistory.filter(session => {
+      if (!session.completed_at) return false;
+      const completedAt = new Date(session.completed_at);
+      return completedAt >= weekStart && completedAt <= now;
+    }).length;
+  }, [workoutHistory]);
+  const totalTrainingMinutes = useMemo(() => Math.round(
+    workoutHistory.reduce((total, session) => total + (session.duration_seconds ?? 0), 0) / 60
+  ), [workoutHistory]);
+  const weeklyGoalPercent = Math.min(100, Math.round((weeklySessionCount / Math.max(1, trainingDays)) * 100));
 
   function toggleRoutineStep(kind: 'warmup' | 'cooldown', index: number) {
     const key = `${week}:${day}:${kind}:${index}`;
@@ -747,6 +761,16 @@ export default function App() {
       {tab === 'progress' && <>
         <p className="eyebrow">CONSISTENCY BUILDS STRENGTH</p><h1>Your work,<br /><em>measured.</em></h1>
         <section className="hero"><span className="eyebrow">EXERCISES CHECKED</span><div className="big-number">{completed}</div><p>{user ? 'Your completed exercises are saved to your FormForge account.' : 'Exercise checkmarks are saved on this device.'}</p></section>
+        <section className="section">
+          <div className="section-head"><div><p className="eyebrow">YOUR WEEK, AT A GLANCE</p><h2>Consistency counts.</h2></div><span className="tag">{weeklyGoalPercent}% OF GOAL</span></div>
+          <div className="stats progress-stats">
+            <div><strong>{weeklySessionCount}/{trainingDays}</strong><span>Sessions this week</span></div>
+            <div><strong>{totalTrainingMinutes}</strong><span>Training minutes</span></div>
+            <div><strong>{workoutHistory.length}</strong><span>Sessions completed</span></div>
+          </div>
+          <div className="session-progress"><div className="session-progress-copy"><span>WEEKLY TARGET</span><strong>{weeklySessionCount >= trainingDays ? 'Weekly goal reached' : `${trainingDays - weeklySessionCount} more to reach your goal`}</strong></div><div className="progress-track"><span style={{ width: weeklyGoalPercent + '%' }} /></div></div>
+          <p className="sync-status">Your week runs Monday to Sunday. Rest days are part of a sustainable routine.</p>
+        </section>
         {syncMessage && <p className="sync-status" role="status">{syncMessage}</p>}
         {!user && isSupabaseConfigured && <p className="sync-status">Sign in to sync progress across devices.</p>}
         {!isSupabaseConfigured && <p className="sync-status">Guest mode: progress stays on this device until account sync is configured.</p>}
