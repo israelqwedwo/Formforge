@@ -479,3 +479,4 @@ nav button.active svg{filter:drop-shadow(0 0 7px #c7f36b55)}
 .guided-animated-visual>span a{color:var(--lime);text-decoration:underline;text-underline-offset:2px}
 .guided-fallback-motion img{animation:motion-float 2.8s ease-in-out infinite}
 @media(max-width:420px){.guided-music-panel{gap:8px}.guided-music-panel .music-title{flex-basis:100%}.music-style{margin-left:auto}.guided-voice-settings{gap:8px}}
+.guided-music-panel .music-title small a{color:var(--lime);text-decoration:underline;text-underline-offset:2px}
