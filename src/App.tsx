@@ -358,6 +358,7 @@ export default function App() {
     const nextIndex = playerSetNumber === 3 ? playerExerciseIndex + 1 : playerExerciseIndex;
     const timed = (exerciseGuides[activeItems[nextIndex]]?.target ?? '').match(/(\d+)[–-](\d+) sec/);
     setPlayerCountdown(timed ? Number(timed[2]) : 0);
+    setPlayerTimerStarted(false);
     setPlayerStage('exercise');
   }, [playerActive, playerStage, restSeconds, playerSetNumber, playerExerciseIndex]);
 
@@ -605,6 +606,7 @@ export default function App() {
     setRestSeconds(0); setRestRunning(false);
     const timed = (exerciseGuides[activeItems[0]]?.target ?? '').match(/(\d+)[–-](\d+) sec/);
     setPlayerCountdown(timed ? Number(timed[2]) : 0);
+    setPlayerTimerStarted(false);
     setPlayerStage('exercise'); setPlayerActive(true);
   }
 
