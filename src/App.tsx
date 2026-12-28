@@ -1012,7 +1012,7 @@ export default function App() {
     <header>
       <div className="brand"><span className="brand-mark"><Activity size={19} /></span><span>FORMFORGE</span></div>
       {user
-        ? <button className="avatar" title="Sign out" aria-label="Sign out" onClick={() => { void supabase?.auth.signOut(); }}><LogOut size={16} /></button>
+        ? <button className="avatar" title="Open profile" aria-label="Open profile" onClick={() => setTab("profile")}>Q</button>
         : <button className="avatar" onClick={() => setTab('progress')}>A</button>}
     </header>
     <main>
@@ -1040,37 +1040,27 @@ export default function App() {
       </section>}
       {tab === 'home' && <>
         <section className="ff-welcome">
-          <div><p className="ff-kicker">WELCOME BACK</p><h1>Welcome back{profileName.trim() ? `, ${profileName.trim().split(/\\s+/)[0]}` : ''}</h1><p className="ff-home-mantra">SMALL STEPS. STRONGER YOU.</p></div>
-          <button className="ff-profile" onClick={() => setTab('profile')} aria-label="Open profile">{profileName.trim() ? profileName.trim().slice(0,1).toUpperCase() : <UserRound size={19}/>}</button>
+          <div><h1>QWEDJO, READY TO FORGE?</h1><p className="ff-home-mantra">SMALL STEPS. STRONGER YOU.</p></div>
+        </section>
+        <section className="ff-next-session ff-home-hero">
+          <div className="ff-session-photo"><img src="https://images.unsplash.com/photo-1597347409198-f190c008a3bd?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=80&w=1600" alt="Athlete preparing for a push-up strength workout" fetchPriority="high" /></div>
+          <div className="ff-session-info">
+            <div><h2>TODAY: UPPER BODY STRENGTH</h2><p>15 MIN · CHEST + TRICEPS · 3 SETS</p></div>
+            <button className="primary wide ff-start-guided" onClick={() => { setDay(0); startGuidedWorkout(); }}>START WORKOUT <ArrowRight size={17}/></button>
+          </div>
         </section>
         <section className="ff-home-momentum" aria-label="Training score and streak">
           <div className="ff-score-wrap"><div className="ff-score-ring" style={{'--score': forgeScore} as React.CSSProperties}><strong>{forgeScore}</strong></div><span>FORGE SCORE</span></div>
-          <div className="ff-streak-card"><Flame size={22}/><strong>{currentStreak} DAY{currentStreak===1?'':'S'} STREAK</strong><span>{currentStreak ? "Don't break the chain" : 'Your next session starts the chain'}</span></div>
-        </section>
-        <section className="ff-next-session">
-          <div className="ff-session-photo">
-            <img src="https://images.unsplash.com/photo-1597347409198-f190c008a3bd?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=80&w=1600" alt="Athlete preparing for a strength workout" fetchPriority="high" />
-            <span>YOUR NEXT SESSION</span>
-          </div>
-          <div className="ff-session-info">
-            <div><p className="ff-kicker">DAY 01 · UPPER BODY</p><h2>{days[0].name}</h2><p>{days[0].focus}</p></div>
-            <div className="ff-session-meta"><span><Clock3 size={15}/>{Math.min(days[0].minutes, sessionLengthMinutes)} MIN</span><span>CHEST / TRICEPS</span></div>
-            <button className="primary wide ff-start-guided" onClick={() => { setDay(0); startGuidedWorkout(); }}>Start Guided Workout <ArrowRight size={17}/></button>
-          </div>
+          <div className="ff-streak-card"><Flame size={22}/><strong>{currentStreak} DAYS</strong><span>STREAK</span><span>{currentStreak ? "Don't break the chain" : 'Your next session starts the chain'}</span></div>
         </section>
         <section className="ff-week">
-          <div className="ff-week-top"><div><p className="ff-kicker">WEEKLY COMMITMENT</p><h2>{weeklySessionCount}<span> / {trainingDays} sessions</span></h2></div><button onClick={() => setTab('progress')}>Progress <ArrowRight size={14}/></button></div>
+          <div className="ff-week-top"><div><p className="ff-kicker">WEEKLY COMMITMENT</p><h2>{weeklySessionCount}<span> / {trainingDays} SESSIONS</span></h2></div><button onClick={() => setTab('progress')}>Progress <ArrowRight size={14}/></button></div>
           <div className="ff-week-track"><span style={{width: weeklyGoalPercent + '%'}}/></div>
-          <p>{weeklySessionCount >= trainingDays ? 'You reached your weekly target. Excellent work.' : `${trainingDays - weeklySessionCount} sessions to reach your weekly target.`}</p>
-        </section>
-        <section className="ff-stats">
-          <div><strong>{completed}</strong><span>Exercises done</span></div>
-          <div><strong>{totalTrainingMinutes}<i> min</i></strong><span>Training time</span></div>
-          <div><strong>{workoutHistory.length}</strong><span>Sessions done</span></div>
+          <p>{weeklySessionCount >= trainingDays ? 'You reached your weekly target. Excellent work.' : (trainingDays - weeklySessionCount) + ' sessions to reach your weekly target.'}</p>
         </section>
         <section className="ff-plan">
-          <div className="ff-plan-heading"><div><p className="ff-kicker">BUILT AROUND YOU</p><h2>This week’s plan</h2></div><button onClick={() => setTab('plan')}>Full plan <ArrowRight size={15}/></button></div>
-          <div className="ff-plan-list">{scheduledDayIndexes.map((i, index) => { const d = days[i]; const plannedItems = d.items.slice(0, sessionLengthMinutes <= 20 ? 3 : d.items.length); const finished = plannedItems.filter(item => [1,2,3].every(setNumber => done.includes(`${progressKey(week - 1, i, item)}:${setNumber}`))).length; return <button className="ff-plan-row" key={d.name} onClick={() => { setDay(i); setTab('plan'); }}><span className="ff-plan-number">0{index + 1}</span><span className="ff-plan-copy"><b>{d.name}</b><small>{d.focus}</small></span><span className="ff-plan-progress">{finished}/{plannedItems.length}</span><ArrowRight size={16}/></button>; })}</div>
+          <div className="ff-plan-heading"><div><p className="ff-kicker">BUILT AROUND YOU</p><h2>THIS WEEK'S PLAN</h2></div><button onClick={() => setTab('plan')}>Full plan <ArrowRight size={15}/></button></div>
+          <div className="ff-plan-list">{scheduledDayIndexes.map((i, index) => { const d = days[i]; const plannedItems = d.items.slice(0, sessionLengthMinutes <= 20 ? 3 : d.items.length); const finished = plannedItems.filter(item => [1,2,3].every(setNumber => done.includes(progressKey(week - 1, i, item) + ':' + setNumber))).length; return <button className="ff-plan-row" key={d.name} onClick={() => { setDay(i); setTab('plan'); }}><span className="ff-plan-number">0{index + 1}</span><span className="ff-plan-copy"><b>{d.name}</b><small>{d.focus}</small></span><span className="ff-plan-progress">{finished}/{plannedItems.length}</span><ArrowRight size={16}/></button>; })}</div>
         </section>
       </>}
 
@@ -1184,6 +1174,6 @@ export default function App() {
       </>}
     </main>
     <footer className="app-credits">Exercise data by <a href="https://repdb.co/" target="_blank" rel="noreferrer">RepDB (repdb.co)</a><br/>Animated exercise media: <a href="https://github.com/laurentwu/open-exercises-dataset" target="_blank" rel="noreferrer">Open Exercises Dataset</a> by Laurent Wu, licensed CC BY 4.0. <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">License</a>.</footer>
-    <nav><button className={tab === 'home' ? 'active' : ''} onClick={() => setTab('home')}><Home/><span>Home</span></button><button className={tab === 'discover' ? 'active' : ''} onClick={() => setTab('discover')}><Search/><span>Discover</span></button><button className={tab === 'plan' ? 'active' : ''} onClick={() => setTab('plan')}><Dumbbell/><span>Train</span></button><button className={tab === 'progress' ? 'active' : ''} onClick={() => setTab('progress')}><TrendingUp/><span>Progress</span></button><button className={tab === 'profile' ? 'active' : ''} onClick={() => setTab('profile')}><UserRound/><span>Profile</span></button></nav>
+{!playerActive &&     <nav><button className={tab === 'home' ? 'active' : ''} onClick={() => setTab('home')}><Home/><span>Home</span></button><button className={tab === 'discover' ? 'active' : ''} onClick={() => setTab('discover')}><Search/><span>Discover</span></button><button className={tab === 'plan' ? 'active' : ''} onClick={() => setTab('plan')}><Dumbbell/><span>Train</span></button><button className={tab === 'progress' ? 'active' : ''} onClick={() => setTab('progress')}><TrendingUp/><span>Progress</span></button><button className={tab === 'profile' ? 'active' : ''} onClick={() => setTab('profile')}><UserRound/><span>Profile</span></button></nav>}
   </div>;
 }
