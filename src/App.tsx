@@ -67,7 +67,7 @@ function weeklyPrescription(target: string, weekNumber: number): string {
 const progressKey = (weekIndex: number, dayIndex: number, name: string) => `${weekIndex}:${dayIndex}:${exerciseKey(name)}`;
 
 const exerciseGuides: Record<string, { target: string; coaching: string; easier: string }> = {
-  'Push-ups': { target: '3 sets · 8–12 reps', coaching: 'Keep your body in one straight line. Lower with control, then press the floor away.', easier: 'Place your hands on a sturdy raised surface or lower your knees.' },
+  'Push-ups': { target: '3 sets · 8–12 reps', coaching: 'Keep body straight. Lower with control, press floor away.', easier: 'Place your hands on a sturdy raised surface or lower your knees.' },
   'Pike push-ups': { target: '3 sets · 6–10 reps', coaching: 'Keep hips high, bend your elbows and lower the crown of your head towards the floor.', easier: 'Shorten the range of motion and keep your feet wider.' },
   'Close-grip push-ups': { target: '3 sets · 6–10 reps', coaching: 'Keep elbows close to your ribs and brace your midsection throughout.', easier: 'Use an elevated surface or knee-supported position.' },
   'Forearm plank': { target: '3 sets · 20–40 sec', coaching: 'Stack elbows under shoulders, squeeze glutes and avoid letting your lower back sag.', easier: 'Drop to your knees while keeping a straight line from shoulders to knees.' },
@@ -1042,7 +1042,7 @@ export default function App() {
           {activeItems.map((item, i) => {
             const checked = [1,2,3].every(setNumber => done.includes(`${progressKey(week - 1, day, item)}:${setNumber}`));
             const baseGuide = exerciseGuides[item] ?? { target: '3 sets · controlled reps', coaching: 'Move with control and breathe steadily throughout the movement.', easier: 'Reduce the range or use a supported variation.' };
-            const guide = { ...baseGuide, target: prescribedTarget(item), coaching: week === 4 ? `${baseGuide.coaching} This week, use a slower lowering phase and finish every rep with control.` : baseGuide.coaching };
+            const guide = { ...baseGuide, target: prescribedTarget(item), coaching: baseGuide.coaching };
             const isExpanded = expandedExercise === item;
             return <div className={'exercise-panel ' + (checked ? 'exercise-done' : '')} key={item}>
               <button className="exercise" onClick={() => { setExpandedExercise(isExpanded ? null : item); setExpandedCoaching(null); }} aria-expanded={isExpanded}><span className={'exercise-thumb ' + (exercisePhotos[item] ? '' : 'image-failed')}>{exercisePhotos[item] && <img src={`https://images.unsplash.com/${exercisePhotos[item]}?auto=format&fit=crop&w=240&h=240&q=85`} alt={`${item} exercise`} loading="lazy" decoding="async" onError={event => { event.currentTarget.style.display = 'none'; event.currentTarget.parentElement?.classList.add('image-failed'); }} />}<span className="exercise-thumb-fallback">{i + 1}</span><span className={'check exercise-thumb-check ' + (checked ? 'checked' : '')}>{checked ? <Check size={13} /> : i + 1}</span></span><span className="exercise-row-copy"><span className="exercise-row-title"><span className="exercise-row-icon" aria-hidden="true">{exerciseIcon(item)}</span>{item}</span><small>{guide.target}</small></span><span className="exercise-chevron">{isExpanded ? '−' : '+'}</span></button>
