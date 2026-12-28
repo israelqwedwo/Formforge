@@ -1540,3 +1540,36 @@ nav button.active svg{color:var(--lime)!important}
 .shell>nav button.active{transform:none!important}
 .shell .ff-plan-number{width:36px!important;height:36px!important;min-width:36px!important;flex:0 0 36px!important;display:grid!important;place-items:center!important;border-radius:50%!important;background:#C6FF00!important;color:#000000!important;font-weight:900!important;font-size:12px!important;line-height:1!important}
 @media(max-width:480px){.shell>nav{width:auto!important}.shell main:has(.ff-welcome){padding-bottom:120px!important}}
+
+
+/* FINAL HOME NAV ALIGNMENT — centered floating dock; remove template-like numbering. */
+.shell>nav{
+  position:fixed!important;
+  left:50%!important;
+  right:auto!important;
+  bottom:16px!important;
+  width:min(360px,calc(100vw - 24px))!important;
+  max-width:360px!important;
+  transform:translateX(-50%)!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:8px!important;
+  padding:8px!important;
+  box-sizing:border-box!important;
+}
+.shell>nav button{
+  flex:0 0 56px!important;
+  width:56px!important;
+  min-width:56px!important;
+  max-width:56px!important;
+  height:56px!important;
+  margin:0!important;
+}
+.shell .ff-plan-number{display:none!important}
+.shell .ff-plan-row{gap:14px!important}
+@media(max-width:360px){
+  .shell>nav{width:calc(100vw - 16px)!important;gap:4px!important;padding:6px!important}
+  .shell>nav button{flex-basis:52px!important;width:52px!important;min-width:52px!important;max-width:52px!important;height:56px!important}
+}
