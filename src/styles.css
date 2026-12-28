@@ -1895,3 +1895,67 @@ html, body, #root, #root *, #root *::before, #root *::after {
 .shell .train-page .exercise-detail{
   padding-bottom:160px!important;
 }
+
+
+/* TRAIN VISUAL REFINEMENT — reuse Discover session art; keep movement tiles photo-free. */
+.shell .train-page .train-hero-photo{
+  position:relative!important;
+  width:100%!important;
+  height:180px!important;
+  margin:14px 0 18px!important;
+  overflow:hidden!important;
+  border-radius:20px!important;
+  background:#151714!important;
+  isolation:isolate!important;
+}
+.shell .train-page .train-hero-photo img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+}
+.shell .train-page .train-hero-photo:after{
+  content:""!important;
+  position:absolute!important;
+  inset:0!important;
+  background:linear-gradient(180deg,rgba(0,0,0,.04) 20%,rgba(0,0,0,.76) 100%)!important;
+  pointer-events:none!important;
+}
+.shell .train-page .train-hero-photo span{
+  position:absolute!important;
+  z-index:2!important;
+  left:16px!important;
+  right:16px!important;
+  bottom:14px!important;
+  color:#fff!important;
+  font-size:14px!important;
+  line-height:1.2!important;
+  font-weight:900!important;
+  letter-spacing:.07em!important;
+  text-transform:uppercase!important;
+}
+.shell .train-page .exercise-row-copy{display:flex!important;flex-direction:column!important;gap:4px!important;min-width:0!important}
+.shell .train-page .exercise-row-title{display:flex!important;align-items:center!important;gap:8px!important;color:#fff!important;font-weight:800!important}
+.shell .train-page .exercise-row-icon{font-size:17px!important;line-height:1!important;flex:0 0 auto!important}
+.shell .train-page .coaching-cues-toggle{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  width:100%!important;
+  min-height:42px!important;
+  margin:12px 0 0!important;
+  padding:0 12px!important;
+  border:1px solid #34372f!important;
+  border-radius:12px!important;
+  background:#1E201C!important;
+  color:#C6FF00!important;
+  font-size:10px!important;
+  font-weight:900!important;
+  letter-spacing:.1em!important;
+}
+.shell .train-page .coaching-cues-content{display:grid!important;gap:12px!important;margin-top:12px!important}
+.shell .train-page .coaching-cues-content>div:not(.technique-grid){display:grid!important;gap:5px!important}
+.shell .train-page .coaching-cues-content b{color:#fff!important;font-size:10px!important;letter-spacing:.08em!important}
+.shell .train-page .coaching-cues-content span{color:#C9CFC9!important;font-size:13px!important;line-height:1.45!important}
+.shell .train-page .exercise-detail>p{margin:0!important;color:#fff!important;font-size:13px!important;line-height:1.45!important}
+.shell .train-page .exercise-detail{padding-bottom:160px!important}
