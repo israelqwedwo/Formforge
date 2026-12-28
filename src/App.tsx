@@ -28,7 +28,7 @@ const exerciseVisuals: Record<string, { start?: string; peak?: string; main?: st
 
 const exerciseThumbnails: Record<string, string> = {
   'Push-ups': 'push-up',
-  'Pike push-ups': 'pike-push-up',
+  'Pike push-ups': 'push-up',
   'Close-grip push-ups': 'close-grip-push-up',
   'Forearm plank': 'plank',
 };
@@ -1091,7 +1091,7 @@ export default function App() {
         <p className="intro">{trainingDays} focused sessions each week, shaped around your available time. Choose your week and training day, then open each movement for coaching cues and a suitable variation.</p>
         <div className="week-tabs" aria-label="Choose training week">{[1,2,3,4].map(value => <button key={value} className={week === value ? 'selected' : ''} onClick={() => { setWeek(value); setWorkoutStarted(false); setExpandedExercise(null); }}>WEEK 0{value}</button>)}</div>
         <div className="week-focus"><span className="eyebrow">WEEK 0{week} FOCUS</span><strong>{['Learn the movements','Build consistency','Increase your work','Own your technique'][week-1]}</strong><p>{['Move slowly and learn each pattern. Stop each set with energy left.','Repeat the movements with steadier form and consistent effort.','Add a few reps where your technique stays strong.','Consolidate your progress without sacrificing control.'][week-1]}</p></div>
-        <div className="day-tabs">{scheduledDayIndexes.map(i => <button className={day === i ? 'selected' : ''} onClick={() => { setDay(i); setWorkoutStarted(false); setExpandedExercise(null); }} key={days[i].name}>0{i + 1}</button>)}</div>
+        <div className="day-tabs">{scheduledDayIndexes.map(i => <button className={day === i ? 'selected' : ''} onClick={() => { setDay(i); setWorkoutStarted(false); setExpandedExercise(null); }} key={days[i].name}>{['MON', 'TUE', 'WED', 'THU', 'FRI'][i]} 0{i + 1}</button>)}</div>{scheduledDayIndexes.length === 3 && scheduledDayIndexes.join(',') === '0,2,4' && <p className="day-schedule-note">3 DAYS / WEEK • MON - WED - FRI • REST DAYS IN BETWEEN</p>}
         <section className="workout-card"><div className="hero-top"><span>DAY 0{day + 1} · {displayedSessionMinutes} MIN APPROX.</span><span className="tag">WEEK 0{week}</span></div><h2>{current.name}</h2><p>{current.focus}</p>
           <div className="session-summary"><span>{activeItems.length} movements</span><span>3 sets each</span><span>{displayedSessionMinutes} min</span></div>
           <div className="session-progress"><div className="session-progress-copy"><span>SESSION PROGRESS</span><strong>{activeItems.reduce((total, item) => total + [1,2,3].filter(setNumber => done.includes(`${progressKey(week - 1, day, item)}:${setNumber}`)).length, 0)} / {activeItems.length * 3} sets</strong></div><div className="progress-track"><span style={{ width: `${Math.round((activeItems.reduce((total, item) => total + [1,2,3].filter(setNumber => done.includes(`${progressKey(week - 1, day, item)}:${setNumber}`)).length, 0) / (activeItems.length * 3)) * 100)}%` }} /></div></div>
