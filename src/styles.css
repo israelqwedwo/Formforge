@@ -1797,3 +1797,8 @@ html, body, #root, #root *, #root *::before, #root *::after {
 .shell .ff-plan-row .ff-plan-thumb {
   object-fit: cover !important;
 }
+
+/* DISCOVER ONLY — add 16px breathing room below the experience filters. */
+.shell .discover-section {
+  margin-top: 16px !important;
+}
