@@ -1079,7 +1079,7 @@ export default function App() {
         </section>
         <section className="section"><div className="section-head"><div><p className="eyebrow">YOUR COLLECTION</p><h2>Saved sessions</h2></div><span className="tag">{savedWorkouts.length} SAVED</span></div>{savedWorkouts.length?savedWorkouts.map(name=>{const index=days.findIndex(item=>item.name===name);return <button className="day-row" key={name} onClick={()=>{setDay(Math.max(0,index));setTab('plan');}}><span className="day-no"><Bookmark size={14}/></span><span className="day-copy"><b>{name}</b><small>Saved workout</small></span><ArrowRight size={16}/></button>;}):<p className="intro">Save a session with the bookmark icon and it will be waiting here.</p>}</section>
       </>}
-      {tab === 'plan' && <>
+      {tab === 'plan' && <div className="train-page">
         <p className="eyebrow">FOUR-WEEK TRAINING PLAN</p><h1>Build your<br /><em>foundation.</em></h1>
         <p className="intro">{trainingDays} focused sessions each week, shaped around your available time. Choose your week and training day, then open each movement for coaching cues and a suitable variation.</p>
         <div className="week-tabs" aria-label="Choose training week">{[1,2,3,4].map(value => <button key={value} className={week === value ? 'selected' : ''} onClick={() => { setWeek(value); setWorkoutStarted(false); setExpandedExercise(null); }}>WEEK 0{value}</button>)}</div>
@@ -1107,7 +1107,7 @@ export default function App() {
         {workoutStarted && activeItems.every(item => [1,2,3].every(setNumber => done.includes(`${progressKey(week - 1, day, item)}:${setNumber}`))) && <section className="routine-panel"><div className="routine-heading"><div><span className="eyebrow">AFTER YOUR WORKOUT</span><h3>Cool down</h3></div><span>{cooldownSteps.filter((_, i) => routineChecks[`${week}:${day}:cooldown:${i}`]).length}/{cooldownSteps.length}</span></div><p>Ease your breathing and stretch gently. Keep every movement comfortable; do not force a stretch.</p>{cooldownSteps.map((step, i) => { const key = `${week}:${day}:cooldown:${i}`; return <button type="button" className={`routine-step ${routineChecks[key] ? 'routine-step-done' : ''}`} key={step.title} onClick={() => toggleRoutineStep('cooldown', i)}><span className="routine-check">{routineChecks[key] ? '✓' : i + 1}</span><span className="routine-copy"><b>{step.title}</b><small>{step.detail}</small></span><span className="routine-duration">{step.duration}</span></button>; })}</section>}
         <button className="primary wide" disabled={!workoutStarted || activeItems.some(item => ![1,2,3].every(setNumber => done.includes(`${progressKey(week - 1, day, item)}:${setNumber}`)))} onClick={() => void finishWorkout()}>Finish workout and review <ArrowRight size={17} /></button>
          {!activeItems.every(item => [1,2,3].every(setNumber => done.includes(`${progressKey(week - 1, day, item)}:${setNumber}`))) && <p className="finish-hint">Complete all 3 sets for each movement to finish and save this session.</p>}
-      </>}
+      </div>}
       {tab === 'profile' && <>
         <p className="eyebrow">YOUR ACCOUNT</p><h1>Your<br /><em>profile.</em></h1>
         <section className="profile-card profile-hero">
