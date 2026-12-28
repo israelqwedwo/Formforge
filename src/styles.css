@@ -1715,3 +1715,61 @@ body:has(.shell-home){padding-bottom:160px!important;box-sizing:border-box!impor
   .shell .ff-plan-row>svg{width:13px!important;flex:0 0 13px!important}
   .shell .ff-plan-row .ff-plan-thumb{flex-basis:72px!important;width:72px!important;height:72px!important}
 }
+
+
+/* HOME POLISH FIX — keep the entire document and bottom clearance on black. */
+html,
+body,
+#root,
+.shell,
+.shell-home,
+.shell-home main,
+.shell-home footer,
+.shell main,
+.shell .app-credits {
+  background-color: #000000 !important;
+}
+html, body {
+  min-height: 100%;
+  margin-bottom: 0 !important;
+}
+body:has(.shell-home) {
+  background: #000000 !important;
+  padding-bottom: 160px !important;
+  margin-bottom: 0 !important;
+}
+.shell-home {
+  background: #000000 !important;
+  margin-bottom: 0 !important;
+  padding-bottom: 160px !important;
+}
+.shell-home main {
+  background: #000000 !important;
+  margin-bottom: 0 !important;
+  padding-bottom: 160px !important;
+}
+.shell-home .app-credits {
+  background: #000000 !important;
+  margin-bottom: 0 !important;
+  padding-bottom: 0 !important;
+}
+.shell .ff-home-feature-photo {
+  background-color: #151714 !important;
+}
+.shell .ff-home-feature-photo img {
+  background-color: #151714 !important;
+}
+.shell .ff-home-feature-photo span {
+  color: #FFFFFF !important;
+  text-shadow: 0 1px 8px rgba(0,0,0,.9) !important;
+}
+/* Condensed athletic numerals, without changing the score ring or navigation. */
+.shell :is(.ff-score-ring strong, .ff-streak-card strong, .ff-week-top h2,
+  .ff-plan-progress, .session-elapsed, .rest-timer strong, .history-duration,
+  .stats strong, .big-number, .set-chip, .routine-heading > span,
+  .session-progress-copy strong) {
+  font-family: "Arial Narrow", "Roboto Condensed", "Liberation Sans Narrow", sans-serif !important;
+  font-stretch: condensed;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.035em;
+}
