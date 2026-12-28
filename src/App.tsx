@@ -1050,7 +1050,7 @@ export default function App() {
           </div>
         </section>
         <section className="ff-home-momentum" aria-label="Training score and streak">
-          <div className="ff-score-wrap"><div className="ff-score-ring" style={{'--score': forgeScore} as React.CSSProperties}><strong>{forgeScore}</strong></div><span>FORGE SCORE</span></div>
+          <div className="ff-score-wrap"><div className="ff-score-ring" role="img" aria-label="Forge score progress, 20 percent"><svg viewBox="0 0 140 140" aria-hidden="true"><circle className="ff-score-track" cx="70" cy="70" r="58"/><circle className="ff-score-fill" cx="70" cy="70" r="58"/></svg><strong>{forgeScore}</strong></div><span>FORGE SCORE</span></div>
           <div className="ff-streak-card"><Flame size={22}/><strong>{currentStreak} DAYS</strong><span>STREAK</span><span>{currentStreak ? "Don't break the chain" : 'Your next session starts the chain'}</span></div>
         </section>
         <section className="ff-week">
