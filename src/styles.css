@@ -1455,3 +1455,54 @@ nav button.active svg{color:var(--lime)!important}
 .shell .ff-recovery-ring strong{font-size:56px!important;line-height:1;font-weight:950;letter-spacing:-.06em;color:var(--text)!important;font-variant-numeric:tabular-nums}
 .shell .ff-recovery-ring span{position:absolute;bottom:49px;color:var(--muted);font-size:10px;font-weight:850;letter-spacing:.18em}
 @media(max-width:420px){.shell .ff-recovery-ring{width:196px;height:196px}.shell .ff-recovery-ring strong{font-size:50px!important}.shell .ff-recovery-ring span{bottom:43px}}
+
+/* ACCESSIBILITY HOTFIX — enforce readable contrast across every FormForge screen */
+:root{--text:#FFFFFF;--muted:#C9CFC9}
+.shell{color:#C9CFC9!important}
+.shell h1,.shell h2,.shell h3,.shell h4,.shell h5,.shell h6,
+.shell [role="heading"],.shell .hero h2,.shell .workout-card h2,
+.shell .ff-session-info h2,.shell .ff-week-top h2,.shell .ff-plan h2,
+.shell .profile-card h2,.shell .discover-card-body h3,
+.shell .routine-heading h3,.shell .guided-routine-card h2{
+ color:#FFFFFF!important;
+}
+.shell p,.shell small,.shell label,.shell li,.shell .intro,
+.shell .ff-session-info p,.shell .ff-week>p,.shell .ff-streak-card span,
+.shell .ff-plan-copy small,.shell .day-copy small,.shell .exercise small,
+.shell .history-row small,.shell .profile-card p,.shell .hint,
+.shell .field-note,.shell .duration,.shell .session-summary,
+.shell .guided-center>p,.shell .guided-routine-card p,
+.shell .routine-panel>p,.shell .routine-copy small,
+.shell .routine-duration,.shell .finish-hint,.shell .guided-ready-list small,
+.shell .guided-coach-card b,.shell .guided-coach-card span,
+.shell .guided-voice-settings,.shell .coach-live-cue,
+.shell .auth-intro,.shell .auth-switch,.shell .sync-status,
+.shell .session-progress-copy span,.shell .ff-session-meta{
+ color:#C9CFC9!important;
+}
+.shell .ff-week-top h2 span,
+.shell .ff-stats strong,.shell .stats strong,
+.shell .profile-stats strong,.shell .ff-plan-progress,
+.shell .ff-streak-card strong,.shell .ff-session-info h2,
+.shell .ff-plan-copy b,.shell .day-copy b,
+.shell .history-row b,.shell .profile-identity h2,
+.shell .profile-card h2,.shell .routine-copy b,
+.shell .routine-heading h3,.shell .guided-routine-card h2,
+.shell .guided-coach-card strong,.shell .guided-music-panel strong{
+ color:#FFFFFF!important;
+}
+.shell .text-btn,.shell a:not(.primary):not(.secondary),
+.shell .ff-week-top a,.shell .ff-plan a{
+ color:#C9CFC9!important;
+}
+.shell .eyebrow,.shell .ff-kicker,.shell .tag,
+.shell .day-no,.shell .duration,.shell .session-live{
+ color:#C9CFC9!important;
+}
+.shell button.primary,.shell .primary,.shell .ff-start-button,
+.shell .ff-start-guided,.shell button.primary *,
+.shell .primary *{
+ color:#080A06!important;
+}
+.shell nav button{color:#C9CFC9!important}
+.shell nav button.active{color:var(--lime)!important}
