@@ -1889,3 +1889,9 @@ html, body, #root, #root *, #root *::before, #root *::after {
 .shell .train-page .exercise-thumb.image-failed .exercise-thumb-check{
   display:none!important;
 }
+
+
+/* Keep expanded exercise actions clear of the fixed bottom navigation. */
+.shell .train-page .exercise-detail{
+  padding-bottom:160px!important;
+}
