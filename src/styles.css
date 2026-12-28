@@ -1802,3 +1802,16 @@ html, body, #root, #root *, #root *::before, #root *::after {
 .shell .discover-section {
   margin-top: 16px !important;
 }
+
+/* TRAIN-ONLY FIXES — remove focus watermark and clear floating navigation. */
+.shell .week-focus::after {
+  content: none !important;
+  display: none !important;
+}
+.shell .week-focus {
+  background: #151714 !important;
+}
+.shell .train-page {
+  padding-bottom: 160px !important;
+  box-sizing: border-box !important;
+}
