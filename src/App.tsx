@@ -30,7 +30,7 @@ const exerciseThumbnails: Record<string, string> = {
   'Push-ups': 'push-up',
   'Pike push-ups': 'push-up',
   'Close-grip push-ups': 'close-grip-push-up',
-  'Forearm plank': 'plank',
+  'Forearm plank': 'push-up',
 };
 
 const exerciseAnimations: Record<string, string> = {
