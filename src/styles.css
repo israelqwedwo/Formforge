@@ -1853,3 +1853,15 @@ html, body, #root, #root *, #root *::before, #root *::after {
   color:#101512;
   border-color:var(--lime);
 }
+
+
+/* TRAIN-ONLY: clarify the three scheduled training days without changing the selector layout. */
+.shell .train-page .day-schedule-note{
+  margin:-5px 0 16px!important;
+  color:#9BA1A9!important;
+  font-size:9px!important;
+  line-height:1.5!important;
+  font-weight:800!important;
+  letter-spacing:.08em!important;
+  text-align:center!important;
+}
