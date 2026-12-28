@@ -1865,3 +1865,27 @@ html, body, #root, #root *, #root *::before, #root *::after {
   letter-spacing:.08em!important;
   text-align:center!important;
 }
+
+
+/* TRAIN THUMBNAIL FAILURE STATE — never show a broken-image/question placeholder. */
+.shell .train-page .exercise-thumb.image-failed{
+  display:grid!important;
+  place-items:center!important;
+  background:#1E201C!important;
+}
+.shell .train-page .exercise-thumb .exercise-thumb-fallback{
+  display:none;
+  position:absolute;
+  inset:0;
+  place-items:center;
+  color:#C6FF00;
+  font-size:20px;
+  line-height:1;
+  font-weight:900;
+}
+.shell .train-page .exercise-thumb.image-failed .exercise-thumb-fallback{
+  display:grid!important;
+}
+.shell .train-page .exercise-thumb.image-failed .exercise-thumb-check{
+  display:none!important;
+}
