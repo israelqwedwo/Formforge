@@ -1815,3 +1815,39 @@ html, body, #root, #root *, #root *::before, #root *::after {
   padding-bottom: 160px !important;
   box-sizing: border-box !important;
 }
+
+
+/* TRAIN POLISH ONLY — 64px movement thumbnails; preserve row copy and controls. */
+.shell .train-page .exercise-thumb{
+  position:relative;
+  display:block;
+  flex:0 0 64px;
+  width:64px;
+  height:64px;
+  overflow:hidden;
+  border-radius:12px;
+  background:#1e201c;
+}
+.shell .train-page .exercise-thumb>img{
+  display:block;
+  width:64px;
+  height:64px;
+  object-fit:cover;
+}
+.shell .train-page .exercise-thumb .exercise-thumb-check{
+  position:absolute;
+  top:4px;
+  left:4px;
+  width:23px;
+  height:23px;
+  border-radius:7px;
+  border:1px solid #687365;
+  background:rgba(10,11,8,.88);
+  color:#fff;
+  font-size:11px;
+}
+.shell .train-page .exercise-thumb .exercise-thumb-check.checked{
+  background:var(--lime);
+  color:#101512;
+  border-color:var(--lime);
+}
