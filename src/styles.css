@@ -1573,3 +1573,7 @@ nav button.active svg{color:var(--lime)!important}
   .shell>nav{width:calc(100vw - 16px)!important;gap:4px!important;padding:6px!important}
   .shell>nav button{flex-basis:52px!important;width:52px!important;min-width:52px!important;max-width:52px!important;height:56px!important}
 }
+
+
+/* HOME-ONLY: guaranteed scroll clearance beneath the floating navigation. */
+.shell .ff-home-bottom-spacer{display:block!important;width:100%!important;height:140px!important;min-height:140px!important;flex:0 0 140px!important;pointer-events:none!important}
