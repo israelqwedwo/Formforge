@@ -12,25 +12,7 @@ const days = [
   { name: 'Full body conditioning', focus: 'Total body', minutes: 30, items: ['Tempo squats', 'Push-ups', 'Mountain climbers', 'Glute bridges'] },
 ];
 
-const exercisePhotos: Record<string, string> = {
-  'Push-ups': 'photo-1599058917212-d750089bc07d',
-  'Pike push-ups': 'photo-1581009146145-b5ef050c2e1e',
-  'Close-grip push-ups': 'photo-1598971639058-fab3c3109a00',
-  'Forearm plank': 'photo-1571019613454-1cb2f99b2d8b',
-  'Prone flutter kicks': 'photo-1518611012118-696072aa579a',
-  'Superman hold': 'photo-1599058917765-a780eda07a3e',
-  'Prone Y-T-W raises': 'photo-1583454110551-21f2fa2afe61',
-  'Bird dog': 'photo-1594737625785-a6cbdabd333c',
-  'Bodyweight squats': 'photo-1517836357463-d25dfeac3438',
-  'Reverse lunges': 'photo-1593079831268-3381b0db4a77',
-  'Glute bridges': 'photo-1579758629938-03607ccdbaba',
-  'Dead bug': 'photo-1546483875-ad9014c88eba',
-  'Diamond push-ups': 'photo-1599058917212-d750089bc07d',
-  'Plank shoulder taps': 'photo-1571019613454-1cb2f99b2d8b',
-  'Arm circles': 'photo-1518611012118-696072aa579a',
-  'Tempo squats': 'photo-1517836357463-d25dfeac3438',
-  'Mountain climbers': 'photo-1599058917765-a780eda07a3e',
-};
+const exercisePhotos: Record<string, string> = {};
 
 const exerciseTechnique: Record<string, { setup: string; breathe: string; watch: string }> = {
   'Push-ups': { setup: 'Start in a high plank with hands just wider than shoulders. Brace your abdomen and keep your head, hips and heels aligned.', breathe: 'Inhale as you lower; exhale as you press the floor away.', watch: 'Do not let your hips sag, flare your elbows straight out or shorten every rep to rush.' },
@@ -1045,7 +1027,7 @@ export default function App() {
             const guide = { ...baseGuide, target: prescribedTarget(item), coaching: week === 4 ? `${baseGuide.coaching} This week, use a slower lowering phase and finish every rep with control.` : baseGuide.coaching };
             const isExpanded = expandedExercise === item;
             return <div className={'exercise-panel ' + (checked ? 'exercise-done' : '')} key={item}>
-              <button className="exercise" onClick={() => setExpandedExercise(isExpanded ? null : item)} aria-expanded={isExpanded}><span className="exercise-thumb"><img src={`https://images.unsplash.com/${exercisePhotos[item] || 'photo-1534438327276-14e5300c3a48'}?auto=format&fit=crop&crop=faces&w=240&h=240&q=80`} alt={`${item} exercise photo`} loading="lazy" decoding="async" onError={event => { event.currentTarget.style.display = 'none'; event.currentTarget.parentElement?.classList.add('image-failed'); }} /><span className="exercise-thumb-fallback">{i + 1}</span><span className={'check exercise-thumb-check ' + (checked ? 'checked' : '')}>{checked ? <Check size={13} /> : i + 1}</span></span><span>{item}<small>{guide.target}</small></span><span className="exercise-chevron">{isExpanded ? '−' : '+'}</span></button>
+              <button className="exercise" onClick={() => setExpandedExercise(isExpanded ? null : item)} aria-expanded={isExpanded}><span className={'exercise-thumb ' + (exercisePhotos[item] ? '' : 'image-failed')}>{exercisePhotos[item] && <img src={`https://images.unsplash.com/${exercisePhotos[item]}?auto=format&fit=crop&w=240&h=240&q=85`} alt={`${item} exercise`} loading="lazy" decoding="async" onError={event => { event.currentTarget.style.display = 'none'; event.currentTarget.parentElement?.classList.add('image-failed'); }} />}<span className="exercise-thumb-fallback">{i + 1}</span><span className={'check exercise-thumb-check ' + (checked ? 'checked' : '')}>{checked ? <Check size={13} /> : i + 1}</span></span><span>{item}<small>{guide.target}</small></span><span className="exercise-chevron">{isExpanded ? '−' : '+'}</span></button>
               {isExpanded && <div className="exercise-detail"><p>{guide.coaching}</p><div><b>Make it easier</b><span>{guide.easier}</span></div><div className="technique-grid">{(() => { const detail = exerciseTechnique[item]; return detail ? <><div><b>SET UP</b><span>{detail.setup}</span></div><div><b>BREATHING</b><span>{detail.breathe}</span></div><div><b>COMMON MISTAKES</b><span>{detail.watch}</span></div></> : null; })()}</div><div className="set-tracker"><span className="eyebrow">LOG YOUR SETS · REPS OR SECONDS</span>{[1,2,3].map(setNumber => { const setKey = `${progressKey(week - 1, day, item)}:${setNumber}`; const setChecked = done.includes(setKey); return <div className="set-entry" key={setNumber}><label>SET 0{setNumber}<input aria-label={`Set ${setNumber} reps or seconds for ${item}`} type="number" min="0" inputMode="numeric" value={setReps[setKey] ?? ''} onChange={event => setSetReps(current => { const next = { ...current, [setKey]: event.target.value }; localStorage.setItem('formforge-set-reps-v1', JSON.stringify(next)); return next; })} placeholder="0" /></label><button className={'set-chip ' + (setChecked ? 'set-complete' : '')} onClick={() => void toggleSet(item,setNumber)}><span>{setChecked ? '✓ DONE' : 'COMPLETE SET'}</span><small>{setChecked ? 'Tap to undo' : 'Save this set'}</small></button></div>; })}</div></div>}
             </div>;
           })}
