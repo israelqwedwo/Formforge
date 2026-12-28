@@ -1531,3 +1531,12 @@ nav button.active svg{color:var(--lime)!important}
 .shell .ff-week{margin:0 0 20px!important}.shell .ff-week .ff-kicker,.shell .ff-plan .ff-kicker{color:#C9CFC9!important}
 .shell .ff-week-top h2,.shell .ff-week-top h2 span,.shell .ff-week-top button,.shell .ff-plan-heading h2,.shell .ff-plan-heading button{color:#FFFFFF!important}.shell .ff-plan{margin-top:0!important;padding-bottom:18px}
 @media(max-width:480px){.shell>nav{left:20px!important;right:20px!important;bottom:16px!important;width:auto!important;height:76px!important}.shell>nav button{flex-basis:56px!important;width:56px!important;height:56px!important}.shell .ff-home-hero{min-height:410px!important}.shell main{padding:24px 24px 124px!important}}
+
+
+/* HOME-ONLY FIX: bottom clearance, evenly spaced nav pills, plan number contrast. */
+.shell main:has(.ff-welcome){position:relative;z-index:1;padding-bottom:120px!important}
+.shell>nav{z-index:50!important;display:flex!important;justify-content:space-between!important;gap:8px!important;padding:8px!important;left:20px!important;right:20px!important;bottom:16px!important}
+.shell>nav button{flex:0 0 56px!important;flex-shrink:0!important;width:56px!important;height:56px!important;min-width:56px!important;min-height:56px!important;transform:none!important}
+.shell>nav button.active{transform:none!important}
+.shell .ff-plan-number{width:36px!important;height:36px!important;min-width:36px!important;flex:0 0 36px!important;display:grid!important;place-items:center!important;border-radius:50%!important;background:#C6FF00!important;color:#000000!important;font-weight:900!important;font-size:12px!important;line-height:1!important}
+@media(max-width:480px){.shell>nav{width:auto!important}.shell main:has(.ff-welcome){padding-bottom:120px!important}}
