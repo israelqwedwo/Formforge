@@ -1580,3 +1580,138 @@ nav button.active svg{color:var(--lime)!important}
 body:has(.shell-home){padding-bottom:160px!important;box-sizing:border-box!important}
 .shell-home{padding-bottom:160px!important;box-sizing:border-box!important}
 .shell-home main{padding-bottom:160px!important;box-sizing:border-box!important}
+
+
+/* HOME-ONLY POLISH — score ring, hero readability and supporting photography. */
+.shell .ff-score-wrap{
+  min-height:198px!important;
+  gap:10px!important;
+  padding:12px!important;
+}
+.shell .ff-score-ring{
+  position:relative!important;
+  width:140px!important;
+  height:140px!important;
+  min-width:140px!important;
+  flex:0 0 140px!important;
+  display:grid!important;
+  place-items:center!important;
+  border-radius:50%!important;
+  background:transparent!important;
+  box-shadow:0 0 24px rgba(198,255,0,.35)!important;
+}
+.shell .ff-score-ring:before{display:none!important}
+.shell .ff-score-ring svg{
+  position:absolute!important;
+  inset:0!important;
+  width:140px!important;
+  height:140px!important;
+  overflow:visible!important;
+  transform:rotate(-90deg)!important;
+}
+.shell .ff-score-ring circle{
+  fill:none!important;
+  stroke-width:12!important;
+}
+.shell .ff-score-ring .ff-score-track{stroke:#26281F!important}
+.shell .ff-score-ring .ff-score-fill{
+  stroke:#C6FF00!important;
+  stroke-linecap:round!important;
+  stroke-dasharray:72.9 291.5!important;
+}
+.shell .ff-score-ring strong{
+  position:relative!important;
+  z-index:1!important;
+  color:#FFFFFF!important;
+  font-size:56pt!important;
+  line-height:1!important;
+  font-weight:950!important;
+  letter-spacing:-.06em!important;
+}
+.shell .ff-score-wrap>span{
+  color:#FFFFFF!important;
+  font-size:12pt!important;
+  line-height:1.1!important;
+  font-weight:850!important;
+  letter-spacing:2px!important;
+}
+.shell .ff-home-hero .ff-session-photo:after{
+  background:linear-gradient(to top,rgba(0,0,0,.92) 0%,rgba(0,0,0,.55) 45%,rgba(0,0,0,0) 100%)!important;
+}
+.shell .ff-home-hero .ff-session-info h2,
+.shell .ff-home-hero .ff-session-info p{
+  color:#FFFFFF!important;
+}
+.shell .ff-home-feature-photos{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:10px!important;
+  width:100%!important;
+  margin:16px 0 14px!important;
+}
+.shell .ff-home-feature-photo{
+  position:relative!important;
+  height:160px!important;
+  min-width:0!important;
+  overflow:hidden!important;
+  border-radius:20px!important;
+  background:#151714!important;
+  isolation:isolate!important;
+}
+.shell .ff-home-feature-photo:after{
+  content:""!important;
+  position:absolute!important;
+  inset:0!important;
+  z-index:1!important;
+  background:linear-gradient(to top,rgba(0,0,0,.86) 0%,rgba(0,0,0,.28) 48%,rgba(0,0,0,0) 100%)!important;
+  pointer-events:none!important;
+}
+.shell .ff-home-feature-photo img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+}
+.shell .ff-home-feature-photo span{
+  position:absolute!important;
+  z-index:2!important;
+  left:12px!important;
+  right:10px!important;
+  bottom:12px!important;
+  color:#FFFFFF!important;
+  font-size:11px!important;
+  line-height:1.2!important;
+  font-weight:900!important;
+  letter-spacing:.07em!important;
+}
+.shell .ff-plan-row{
+  display:flex!important;
+  align-items:center!important;
+  gap:10px!important;
+  min-height:88px!important;
+  padding:8px 0!important;
+}
+.shell .ff-plan-row .ff-plan-copy{
+  flex:1 1 auto!important;
+  min-width:0!important;
+  text-align:left!important;
+}
+.shell .ff-plan-row .ff-plan-thumb{
+  display:block!important;
+  flex:0 0 72px!important;
+  width:72px!important;
+  height:72px!important;
+  object-fit:cover!important;
+  border-radius:16px!important;
+  margin-left:2px!important;
+}
+@media(max-width:420px){
+  .shell .ff-score-wrap{min-height:198px!important;padding:10px!important}
+  .shell .ff-score-ring,.shell .ff-score-ring svg{width:140px!important;height:140px!important}
+  .shell .ff-score-ring{flex-basis:140px!important;min-width:140px!important}
+  .shell .ff-score-ring strong{font-size:56pt!important}
+  .shell .ff-plan-row{gap:7px!important}
+  .shell .ff-plan-progress{font-size:10px!important}
+  .shell .ff-plan-row>svg{width:13px!important;flex:0 0 13px!important}
+  .shell .ff-plan-row .ff-plan-thumb{flex-basis:72px!important;width:72px!important;height:72px!important}
+}
