@@ -1575,5 +1575,8 @@ nav button.active svg{color:var(--lime)!important}
 }
 
 
-/* HOME-ONLY: guaranteed scroll clearance beneath the floating navigation. */
-.shell .ff-home-bottom-spacer{display:block!important;width:100%!important;height:140px!important;min-height:140px!important;flex:0 0 140px!important;pointer-events:none!important}
+
+/* HOME SCROLL CLEARANCE — use container padding, not a spacer element. */
+body:has(.shell-home){padding-bottom:160px!important;box-sizing:border-box!important}
+.shell-home{padding-bottom:160px!important;box-sizing:border-box!important}
+.shell-home main{padding-bottom:160px!important;box-sizing:border-box!important}
