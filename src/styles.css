@@ -1825,7 +1825,7 @@ html, body, #root, #root *, #root *::before, #root *::after {
   width:64px;
   height:64px;
   overflow:hidden;
-  border-radius:12px;
+  border-radius:16px;
   background:#1e201c;
 }
 .shell .train-page .exercise-thumb>img{
@@ -1833,9 +1833,11 @@ html, body, #root, #root *, #root *::before, #root *::after {
   width:64px;
   height:64px;
   object-fit:cover;
+  border-radius:16px;
 }
 .shell .train-page .exercise-thumb .exercise-thumb-check{
   position:absolute;
+  z-index:2;
   top:4px;
   left:4px;
   width:23px;
