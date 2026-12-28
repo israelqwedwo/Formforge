@@ -1062,7 +1062,6 @@ export default function App() {
           <div className="ff-plan-heading"><div><p className="ff-kicker">BUILT AROUND YOU</p><h2>THIS WEEK'S PLAN</h2></div><button onClick={() => setTab('plan')}>Full plan <ArrowRight size={15}/></button></div>
           <div className="ff-plan-list">{scheduledDayIndexes.map((i, index) => { const d = days[i]; const plannedItems = d.items.slice(0, sessionLengthMinutes <= 20 ? 3 : d.items.length); const finished = plannedItems.filter(item => [1,2,3].every(setNumber => done.includes(progressKey(week - 1, i, item) + ':' + setNumber))).length; return <button className="ff-plan-row" key={d.name} onClick={() => { setDay(i); setTab('plan'); }}><span className="ff-plan-number">0{index + 1}</span><span className="ff-plan-copy"><b>{d.name}</b><small>{d.focus}</small></span><span className="ff-plan-progress">{finished}/{plannedItems.length}</span><ArrowRight size={16}/></button>; })}</div>
         </section>
-         <div className="ff-home-bottom-spacer" aria-hidden="true" />
       </>}
 
       {tab === 'discover' && <>
