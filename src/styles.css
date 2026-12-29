@@ -2476,3 +2476,105 @@ html, body, #root, #root *, #root *::before, #root *::after {
  .shell .guided-player .guided-elapsed strong{font-size:17px!important}
  .shell .train-page .exercise-panel>.exercise{padding-left:20px!important;padding-right:20px!important}
 }
+
+
+/* EXERCISE PLAYER — correct side-view body mechanics and keep actions clear of Safari chrome. */
+.shell .guided-player{
+  padding-bottom:calc(env(safe-area-inset-bottom) + 100px)!important;
+}
+.shell .guided-player .guided-exercise{
+  padding-bottom:calc(env(safe-area-inset-bottom) + 100px)!important;
+}
+.shell .guided-player .guided-bottom-actions{
+  position:sticky!important;
+  bottom:0!important;
+  z-index:40!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+  padding:12px 0 calc(env(safe-area-inset-bottom) + 12px)!important;
+  margin-top:auto!important;
+  background:linear-gradient(to bottom,transparent,#0A0A0A 18%)!important;
+}
+.shell .guided-player .guided-bottom-actions>.primary{
+  margin-top:12px!important;
+}
+.shell .guided-player .guided-bottom-actions .guided-controls{
+  margin-bottom:0!important;
+}
+
+/* Side-view plank geometry: horizontal trunk and legs, head forward, arms supporting the chest. */
+.shell .guided-motion-push-ups .motion-figure,
+.shell .guided-motion-close-grip-push-ups .motion-figure,
+.shell .guided-motion-forearm-plank .motion-figure{
+  left:50%!important;top:48%!important;width:220px!important;height:100px!important;
+  transform:translate(-50%,-50%)!important;animation:none!important;
+}
+.shell .guided-motion-push-ups .motion-head,
+.shell .guided-motion-close-grip-push-ups .motion-head,
+.shell .guided-motion-forearm-plank .motion-head{
+  left:190px!important;top:28px!important;width:20px!important;height:20px!important;
+}
+.shell .guided-motion-push-ups .motion-torso,
+.shell .guided-motion-close-grip-push-ups .motion-torso,
+.shell .guided-motion-forearm-plank .motion-torso{
+  left:75px!important;top:34px!important;width:118px!important;height:12px!important;
+  border-radius:8px!important;transform:none!important;transform-origin:center!important;
+}
+.shell .guided-motion-push-ups .motion-leg,
+.shell .guided-motion-close-grip-push-ups .motion-leg,
+.shell .guided-motion-forearm-plank .motion-leg{
+  top:35px!important;width:82px!important;height:12px!important;border-radius:8px!important;
+  transform:none!important;transform-origin:left center!important;
+}
+.shell .guided-motion-push-ups .motion-leg-left,
+.shell .guided-motion-close-grip-push-ups .motion-leg-left,
+.shell .guided-motion-forearm-plank .motion-leg-left{left:0!important}
+.shell .guided-motion-push-ups .motion-leg-right,
+.shell .guided-motion-close-grip-push-ups .motion-leg-right,
+.shell .guided-motion-forearm-plank .motion-leg-right{left:0!important;display:none!important}
+.shell .guided-motion-push-ups .motion-arm,
+.shell .guided-motion-close-grip-push-ups .motion-arm,
+.shell .guided-motion-forearm-plank .motion-arm{
+  top:40px!important;width:9px!important;height:36px!important;
+  transform-origin:50% 5px!important;border-radius:8px!important;
+}
+.shell .guided-motion-push-ups .motion-arm-left,
+.shell .guided-motion-close-grip-push-ups .motion-arm-left,
+.shell .guided-motion-forearm-plank .motion-arm-left{left:105px!important}
+.shell .guided-motion-push-ups .motion-arm-right,
+.shell .guided-motion-close-grip-push-ups .motion-arm-right,
+.shell .guided-motion-forearm-plank .motion-arm-right{left:145px!important}
+.shell .guided-motion-push-ups .motion-figure{animation:ff-pushup-body 1.8s ease-in-out infinite!important}
+.shell .guided-motion-push-ups .motion-arm-left{animation:ff-pushup-arm 1.8s ease-in-out infinite!important}
+.shell .guided-motion-push-ups .motion-arm-right{animation:ff-pushup-arm 1.8s ease-in-out infinite!important}
+.shell .guided-motion-close-grip-push-ups .motion-figure{animation:ff-pushup-body 1.8s ease-in-out infinite!important}
+.shell .guided-motion-close-grip-push-ups .motion-arm-left{left:120px!important;animation:ff-pushup-arm 1.8s ease-in-out infinite!important}
+.shell .guided-motion-close-grip-push-ups .motion-arm-right{left:138px!important;animation:ff-pushup-arm 1.8s ease-in-out infinite!important}
+.shell .guided-motion-forearm-plank .motion-figure{animation:none!important}
+.shell .guided-motion-forearm-plank .motion-arm{height:28px!important;top:42px!important;transform:rotate(90deg)!important}
+.shell .guided-motion-pike-push-ups .motion-figure{
+  left:50%!important;top:50%!important;width:220px!important;height:130px!important;
+  transform:translate(-50%,-50%)!important;animation:none!important;
+}
+.shell .guided-motion-pike-push-ups .motion-head{left:102px!important;top:90px!important}
+.shell .guided-motion-pike-push-ups .motion-torso{
+  left:105px!important;top:53px!important;width:12px!important;height:70px!important;
+  transform:rotate(-42deg)!important;transform-origin:top center!important;
+}
+.shell .guided-motion-pike-push-ups .motion-leg{
+  top:28px!important;width:78px!important;height:12px!important;
+  transform-origin:left center!important;transform:rotate(-42deg)!important;
+}
+.shell .guided-motion-pike-push-ups .motion-leg-left{left:100px!important}
+.shell .guided-motion-pike-push-ups .motion-leg-right{left:100px!important;transform:rotate(-52deg)!important}
+.shell .guided-motion-pike-push-ups .motion-arm{top:86px!important;height:34px!important;transform-origin:50% 4px!important}
+.shell .guided-motion-pike-push-ups .motion-arm-left{left:96px!important;transform:rotate(22deg)!important}
+.shell .guided-motion-pike-push-ups .motion-arm-right{left:114px!important;transform:rotate(-22deg)!important}
+@keyframes ff-pushup-body{
+  0%,100%{translate:0 0}
+  48%,58%{translate:0 12px}
+}
+@keyframes ff-pushup-arm{
+  0%,100%{rotate:0deg}
+  48%,58%{rotate:28deg}
+}
