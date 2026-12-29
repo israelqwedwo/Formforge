@@ -431,6 +431,20 @@ export default function App() {
     try { return JSON.parse(localStorage.getItem('formforge-routine-checks-v1') || '{}'); } catch { return {}; }
   });
 
+  // Reset scroll whenever the visible app screen or guided-workout stage changes.
+  useEffect(() => {
+    const resetScroll = () => {
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+      document.body.scrollTop = 0;
+      document.documentElement.scrollTop = 0;
+      const player = document.querySelector<HTMLElement>('.guided-player');
+      if (player) player.scrollTop = 0;
+    };
+    resetScroll();
+    const frame = window.requestAnimationFrame(resetScroll);
+    return () => window.cancelAnimationFrame(frame);
+  }, [tab, playerActive, playerStage, playerExerciseIndex, playerWarmupIndex, playerCooldownIndex]);
+
   function speakCoachSequence(lines: string[], onComplete?: () => void) {
     if (!voiceEnabled || typeof window === 'undefined' || !('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) { onComplete?.(); return; }
     const sequenceId = ++coachSequenceIdRef.current;
