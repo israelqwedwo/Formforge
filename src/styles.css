@@ -2125,3 +2125,9 @@ html, body, #root, #root *, #root *::before, #root *::after {
   .shell .guided-settings-content .guided-music-panel{gap:10px!important;padding:12px!important}
   .shell .guided-settings-content .music-volume input{height:44px!important;min-height:44px!important}
 }
+
+
+/* Warm-up timer pause control — scoped to the guided warm-up card. */
+.shell .guided-routine-timer-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.shell .guided-routine-timer-row>strong{margin:18px 0!important}
+.shell .guided-routine-pause{min-height:36px!important;padding:0 13px!important;border:1px solid var(--border)!important;border-radius:11px!important;background:var(--card2)!important;color:#fff!important;font-size:11px!important;font-weight:800!important}
