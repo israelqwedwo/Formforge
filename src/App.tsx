@@ -163,7 +163,7 @@ function MovementAnimation({ name }: { name: string }) {
       : !failed && artwork && artBase
         ? artwork.hold
           ? <img className="guided-asset-image guided-asset-still is-visible" src={`${artBase}hold.webp`} alt="" aria-hidden="true" onError={() => setFailed(true)} />
-          : (artwork.sequence || [artwork.slug, artwork.slug]).map((slug, index) => <img key={slug} className={`guided-asset-image guided-asset-still ${frame === index ? 'is-visible' : ''}`} src={`https://cdn.jsdelivr.net/gh/hitmanrepo/open-exercise-illustrations@main/images/${slug}/${artwork.sequence ? 'start' : index === 0 ? 'start' : 'end'}.webp`} alt="" aria-hidden="true" onError={() => setFailed(true)} />)
+          : (artwork.sequence || [artwork.slug, artwork.slug]).map((slug, index) => <img key={`${slug}-${index}`} className={`guided-asset-image guided-asset-still ${frame === index ? 'is-visible' : ''}`} src={`https://cdn.jsdelivr.net/gh/hitmanrepo/open-exercise-illustrations@main/images/${slug}/${artwork.sequence ? 'start' : index === 0 ? 'start' : 'end'}.webp`} alt="" aria-hidden="true" onError={() => setFailed(true)} />)
         : <div className="guided-asset-fallback"><span>{name.toUpperCase()}</span><small>Follow the movement cues below</small></div>}
     <div className="motion-figure" aria-hidden="true">
       <i className="motion-head" /><i className="motion-torso" /><i className="motion-arm motion-arm-left" /><i className="motion-arm motion-arm-right" /><i className="motion-leg motion-leg-left" /><i className="motion-leg motion-leg-right" />
