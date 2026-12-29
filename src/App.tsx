@@ -757,18 +757,6 @@ export default function App() {
   }, [playerActive, playerStage, playerExerciseIndex, playerSetNumber, playerWarmupIndex, playerCooldownIndex, voiceEnabled]);
 
   useEffect(() => {
-    if (!playerActive || preStartCountdown <= 0) return;
-    const timer = window.setTimeout(() => {
-      if (preStartCountdown === 1) {
-        setPreStartCountdown(-1);
-      } else {
-        setPreStartCountdown(value => value - 1);
-      }
-    }, 1000);
-    return () => window.clearTimeout(timer);
-  }, [playerActive, preStartCountdown]);
-
-  useEffect(() => {
     if (typeof window === 'undefined') return;
     const AudioContextClass = window.AudioContext;
     if (!AudioContextClass || countdownAudioContextRef.current) return;
@@ -812,7 +800,7 @@ export default function App() {
     playCountdownBeep(false);
     const timer = window.setTimeout(() => {
       setPreStartCountdown(value => value === 1 ? -1 : value - 1);
-    }, 1000);
+    }, 650);
     return () => window.clearTimeout(timer);
   }, [playerActive, preStartCountdown, playerCountdown]);
 
@@ -824,6 +812,8 @@ export default function App() {
 
   function beginLiveSet() {
     if (preStartCountdown !== 0) return;
+    // Stop any long coaching narration so the visual count-in and instant beeps stay clean.
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
     if (!countdownAudioContextRef.current && typeof window !== 'undefined' && window.AudioContext) {
       try { countdownAudioContextRef.current = new window.AudioContext(); } catch { /* Visual countdown remains available without audio. */ }
     }
