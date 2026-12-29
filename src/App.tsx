@@ -102,10 +102,20 @@ const cooldownSteps = [
 ];
 
 
+const exerciseDemoVideos: Record<string, string> = {
+  'push-ups': 'push-up',
+  'glute-bridges': 'bodyweight-glute-bridge',
+};
+
 function MovementAnimation({ name }: { name: string }) {
   const key = exerciseKey(name);
-  return <div className={`guided-motion guided-motion-${key}`} role="img" aria-label={`Looping movement illustration: ${name}`}>
+  const videoSlug = exerciseDemoVideos[key];
+  const videoUrl = videoSlug
+    ? `https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.2.0/media/video/${videoSlug}.mp4`
+    : null;
+  return <div className={`guided-motion guided-motion-${key}${videoUrl ? ' has-demo-video' : ''}`} role="img" aria-label={`${videoUrl ? 'Exercise video demonstration' : 'Movement illustration'}: ${name}`}>
     <div className="motion-floor" />
+    {videoUrl && <video className="guided-demo-video" src={videoUrl} autoPlay muted loop playsInline preload="metadata" aria-label={`${name} demonstration`} onError={event => { event.currentTarget.style.display = 'none'; event.currentTarget.parentElement?.classList.add('video-failed'); }} />}
     <div className="motion-figure" aria-hidden="true">
       <i className="motion-head" /><i className="motion-torso" /><i className="motion-arm motion-arm-left" /><i className="motion-arm motion-arm-right" /><i className="motion-leg motion-leg-left" /><i className="motion-leg motion-leg-right" />
     </div>
