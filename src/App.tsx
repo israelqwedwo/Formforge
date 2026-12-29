@@ -136,7 +136,6 @@ function MovementAnimation({ name }: { name: string }) {
   const artwork = openExerciseArt[key];
   const [frame, setFrame] = useState(0);
   const [failed, setFailed] = useState(false);
-  const frameCount = artwork?.hold ? 1 : 2;
 
   useEffect(() => {
     setFrame(0);
@@ -149,8 +148,8 @@ function MovementAnimation({ name }: { name: string }) {
     return () => window.clearInterval(id);
   }, [key, artwork?.hold]);
 
-  const artUrl = artwork
-    ? `https://cdn.jsdelivr.net/gh/hitmanrepo/open-exercise-illustrations@main/images/${artwork.slug}/${artwork.hold ? 'hold' : frame === 0 ? 'start' : 'end'}.webp`
+  const artBase = artwork
+    ? `https://cdn.jsdelivr.net/gh/hitmanrepo/open-exercise-illustrations@main/images/${artwork.slug}/`
     : null;
   const stickfitUrl = stickfitMove
     ? `https://hammaadworks.github.io/stickfit/animations/svg/${stickfitMove}.svg?color=C6FF00&bg=transparent&size=420&speed=1`
@@ -160,8 +159,10 @@ function MovementAnimation({ name }: { name: string }) {
     <div className="motion-floor" />
     {!failed && stickfitUrl
       ? <img className="guided-asset-image guided-asset-animation" src={stickfitUrl} alt="" aria-hidden="true" onError={() => setFailed(true)} />
-      : !failed && artUrl
-        ? <img className="guided-asset-image guided-asset-still" src={artUrl} alt="" aria-hidden="true" onError={() => setFailed(true)} />
+      : !failed && artwork && artBase
+        ? artwork.hold
+          ? <img className="guided-asset-image guided-asset-still is-visible" src={`${artBase}hold.webp`} alt="" aria-hidden="true" onError={() => setFailed(true)} />
+          : <><img className={`guided-asset-image guided-asset-still ${frame === 0 ? 'is-visible' : ''}`} src={`${artBase}start.webp`} alt="" aria-hidden="true" onError={() => setFailed(true)} /><img className={`guided-asset-image guided-asset-still ${frame === 1 ? 'is-visible' : ''}`} src={`${artBase}end.webp`} alt="" aria-hidden="true" onError={() => setFailed(true)} /></>
         : <div className="guided-asset-fallback"><span>{name.toUpperCase()}</span><small>Follow the movement cues below</small></div>}
     <div className="motion-figure" aria-hidden="true">
       <i className="motion-head" /><i className="motion-torso" /><i className="motion-arm motion-arm-left" /><i className="motion-arm motion-arm-right" /><i className="motion-leg motion-leg-left" /><i className="motion-leg motion-leg-right" />
@@ -1282,7 +1283,7 @@ export default function App() {
         <section className="section"><h2>Training principles</h2><div className="principle"><Flame /><span><b>Start manageable</b><small>Build a repeatable habit before adding volume.</small></span></div><div className="principle"><Dumbbell /><span><b>Prioritise form</b><small>Use easier variations whenever technique slips.</small></span></div><div className="principle"><TrendingUp /><span><b>Progress gradually</b><small>Add reps or difficulty only when ready.</small></span></div></section>
       </>}
     </main>
-    <footer className="app-credits">FORMFORGE · TRAIN WITH INTENTION</footer>
+    <footer className="app-credits">FORMFORGE · TRAIN WITH INTENTION · ANIMATIONS: STICKFIT (CC BY 4.0) · EXERCISE ART: OPEN EXERCISE ILLUSTRATIONS (CC0)</footer>
 {!playerActive &&     <nav><button className={tab === 'home' ? 'active' : ''} onClick={() => setTab('home')}><Home/><span>Home</span></button><button className={tab === 'discover' ? 'active' : ''} onClick={() => setTab('discover')}><Search/><span>Discover</span></button><button className={tab === 'plan' ? 'active' : ''} onClick={() => setTab('plan')}><Dumbbell/><span>Train</span></button><button className={tab === 'progress' ? 'active' : ''} onClick={() => setTab('progress')}><TrendingUp/><span>Progress</span></button><button className={tab === 'profile' ? 'active' : ''} onClick={() => setTab('profile')}><UserRound/><span>Profile</span></button></nav>}
   </div>;
 }
