@@ -337,6 +337,8 @@ export default function App() {
   const [coachCue, setCoachCue] = useState('Your coach is ready when you are.');
   const [preStartCountdown, setPreStartCountdown] = useState(0);
   const [playerSetStarted, setPlayerSetStarted] = useState(false);
+  const [liveSetSeconds, setLiveSetSeconds] = useState(0);
+  const [liveRepCount, setLiveRepCount] = useState(0);
 
   const [expandedExercise, setExpandedExercise] = useState<string | null>(null);
   const [expandedCoaching, setExpandedCoaching] = useState<string | null>(null);
@@ -754,9 +756,42 @@ export default function App() {
   }, [playerActive, playerStage, playerExerciseIndex, playerSetNumber, playerWarmupIndex, playerCooldownIndex, voiceEnabled]);
 
   useEffect(() => {
-    if (!playerActive || preStartCountdown !== 1) return;
-    speakCoachSequence(['Get ready.', 'Three.', 'Two.', 'One.', 'Let’s go! You’ve got this.'], () => { setPreStartCountdown(0); if (playerCountdown > 0) setPlayerTimerStarted(true); else setPlayerSetStarted(true); });
+    if (!playerActive || preStartCountdown <= 0) return;
+    const timer = window.setTimeout(() => {
+      if (preStartCountdown === 1) {
+        setPreStartCountdown(-1);
+      } else {
+        setPreStartCountdown(value => value - 1);
+      }
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [playerActive, preStartCountdown]);
+
+  useEffect(() => {
+    if (!playerActive || preStartCountdown !== -1) return;
+    const timer = window.setTimeout(() => {
+      setPreStartCountdown(0);
+      setLiveSetSeconds(0);
+      setLiveRepCount(0);
+      if (playerCountdown > 0) setPlayerTimerStarted(true);
+      else setPlayerSetStarted(true);
+    }, 1000);
+    return () => window.clearTimeout(timer);
   }, [playerActive, preStartCountdown, playerCountdown]);
+
+  useEffect(() => {
+    if (!playerActive || playerStage !== 'exercise' || playerPaused || preStartCountdown !== 0 || (!playerSetStarted && !playerTimerStarted)) return;
+    const timer = window.setInterval(() => setLiveSetSeconds(value => value + 1), 1000);
+    return () => window.clearInterval(timer);
+  }, [playerActive, playerStage, playerPaused, preStartCountdown, playerSetStarted, playerTimerStarted]);
+
+  function beginLiveSet() {
+    if (preStartCountdown !== 0) return;
+    setLiveRepCount(0);
+    setLiveSetSeconds(0);
+    setPreStartCountdown(3);
+    if (voiceEnabled) speakCoachSequence(['Three.', 'Two.', 'One.', 'Let’s go! You’ve got this.']);
+  }
 
   useEffect(() => {
     if (!playerActive || !voiceEnabled || playerStage !== 'exercise' || !playerTimerStarted || playerCountdown < 1) return;
@@ -812,7 +847,7 @@ export default function App() {
 
   function startGuidedWorkout() {
     setWorkoutStarted(false); setSessionStartedAt(null); setSessionElapsedSeconds(0);
-    setPlayerExerciseIndex(0); setPlayerSetNumber(1); setPlayerPaused(false); setPlayerWarmupIndex(0); setPlayerCooldownIndex(0); setRoutineTimerSeconds(0); setRoutineTimerRunning(false);
+    setPlayerExerciseIndex(0); setPlayerSetNumber(1); setPlayerPaused(false); setPlayerWarmupIndex(0); setPlayerCooldownIndex(0); setRoutineTimerSeconds(0); setRoutineTimerRunning(false); setLiveSetSeconds(0); setLiveRepCount(0);
     setRestSeconds(0); setRestRunning(false);
     const timed = prescribedTarget(activeItems[0]).match(/(\d+)[–-](\d+) sec/);
     setPlayerCountdown(timed ? Number(timed[2]) : 0);
@@ -843,11 +878,11 @@ export default function App() {
     const key = `${progressKey(week - 1, day, item)}:${playerSetNumber}`;
     const target = prescribedTarget(item);
     const timed = target.match(/(\d+)[–-](\d+) sec/);
-    const reps = timed ? Number(timed[2]) : Number(target.match(/(\d+)[–-](\d+) reps/)?.[2] ?? 8);
+    const reps = timed ? Number(timed[2]) : liveRepCount;
     const next = { ...setReps, [key]: String(reps) };
     setSetReps(next); localStorage.setItem('formforge-set-reps-v1', JSON.stringify(next));
     if (!done.includes(key)) await toggleSet(item, playerSetNumber, String(reps));
-    setPlayerTimerStarted(false); setPlayerSetStarted(false);
+    setPlayerTimerStarted(false); setPlayerSetStarted(false); setLiveSetSeconds(0); setLiveRepCount(0);
     if (playerSetNumber === 3) { setPlayerStage('celebration'); setRestSeconds(0); setRestRunning(false); }
     else { setPlayerStage('rest'); setRestSeconds(recoverySeconds); setRestRunning(true); }
   }
@@ -976,12 +1011,14 @@ export default function App() {
         : playerStage==='complete' ? <div className="guided-center"><p className="eyebrow">SESSION COMPLETE</p><div className="guided-count">✓</div><h1>That’s the work.</h1><p>You completed this session. Take a moment to cool down.</p><button className="primary wide" onClick={()=>void finishWorkout()}>Save workout & review <ArrowRight size={18}/></button></div>
         : playerStage==='celebration' ? <div className="guided-center guided-celebration"><div className="celebration-sparkles" aria-hidden="true"><span>✦</span><span>✧</span><span>✦</span><span>✧</span><span>✦</span></div><div className="celebration-medal"><span>✓</span></div><p className="eyebrow">MOVEMENT COMPLETE</p><h1>Brilliant work!</h1><p>You finished all 3 sets of <strong>{activeItems[playerExerciseIndex]}</strong>. Every rep is progress. Take a breath — you earned this.</p><div className="celebration-reward"><span>+1</span><div><strong>Movement mastered</strong><small>One more step towards your goal</small></div></div><button className="primary wide" onClick={()=>{if(playerExerciseIndex===activeItems.length-1){setPlayerCooldownIndex(0);setPlayerStage('cooldown');}else{setPlayerStage('rest');setRestSeconds(recoverySeconds);setRestRunning(true);}}}>{playerExerciseIndex===activeItems.length-1?'Start cool-down':`Take a ${recoverySeconds}-second rest`} <ArrowRight size={18}/></button></div>
         : playerStage==='rest' ? <div className="guided-center"><p className="eyebrow">RECOVERY</p><h1>CATCH YOUR BREATH.</h1><div className="ff-recovery-ring" role="timer" aria-label={`${restSeconds} seconds of rest remaining`} style={{'--rest-progress':Math.max(0,Math.min(100,(restSeconds/Math.max(1,recoverySeconds))*100))} as React.CSSProperties}><strong>{String(Math.floor(restSeconds/60)).padStart(2,'0')}:{String(restSeconds%60).padStart(2,'0')}</strong><span>REST</span></div><p>Next: {activeItems[playerExerciseIndex]} · Set {playerSetNumber<3?playerSetNumber+1:'next movement'}</p><div className="guided-actions"><button className="secondary" onClick={()=>setRestRunning(v=>!v)}>{restRunning?'Pause rest':'Resume rest'}</button><button className="secondary" onClick={()=>{setRestSeconds(v=>v+30);setRestRunning(true);}}>+30 sec</button><button className="primary" onClick={()=>{setRestSeconds(0);setRestRunning(false);}}>Skip rest</button></div></div>
-        : <div className="guided-exercise"><div className="guided-meta"><span>EXERCISE {playerExerciseIndex+1} OF {activeItems.length}</span><span>SET {playerSetNumber} OF 3</span></div><h1>{activeItems[playerExerciseIndex]}</h1>
+        : <div className="guided-exercise"><div className="guided-meta"><span>EXERCISE {playerExerciseIndex+1} OF {activeItems.length}</span><span>SET {playerSetNumber} OF 3{(playerSetStarted || playerTimerStarted) ? <b className="guided-set-live-label"><i /> IN PROGRESS</b> : ''}</span></div><h1>{activeItems[playerExerciseIndex]}</h1>
           {exercisePhotos[activeItems[playerExerciseIndex]] && <div className="guided-visual guided-animated-visual"><img src={`https://images.unsplash.com/${exercisePhotos[activeItems[playerExerciseIndex]]}?auto=format&fit=crop&w=1000&h=700&q=85`} alt={`${activeItems[playerExerciseIndex]} exercise photo`} loading="eager" decoding="async" onError={event => { event.currentTarget.style.display = 'none'; }} /><span>EXERCISE PHOTO · FORM GUIDANCE BELOW</span></div>}
           <div className="guided-target"><strong>{prescribedTarget(activeItems[playerExerciseIndex]).replace(/^3 sets · /,'')}</strong><small>TARGET</small></div>
+          {(playerSetStarted || playerTimerStarted) && <div className="guided-live-set-timer">SET TIME <strong>{String(Math.floor(liveSetSeconds/60)).padStart(2,'0')}:{String(liveSetSeconds%60).padStart(2,'0')}</strong></div>}
+          {!/sec/i.test(prescribedTarget(activeItems[playerExerciseIndex])) && (playerSetStarted || preStartCountdown > 0) && <div className="guided-rep-counter"><button type="button" aria-label="Decrease reps" onClick={()=>setLiveRepCount(value=>Math.max(0,value-1))}>−</button><strong>{liveRepCount} <small>/ {Number(prescribedTarget(activeItems[playerExerciseIndex]).match(/(\d+)[–-](\d+) reps/)?.[2] ?? 12)}</small></strong><button type="button" aria-label="Increase reps" onClick={()=>setLiveRepCount(value=>value+1)}>+</button></div>}
           {preStartCountdown>0 ? <div className="guided-countdown guided-precount"><strong>GET READY</strong><small>YOUR COACH IS COUNTING YOU IN</small></div> : playerCountdown>0 ? <div className="guided-countdown"><strong>{playerCountdown}</strong><small>SECONDS</small></div> : <div className="guided-reps"><strong>{playerSetStarted ? 'You’re ready. Own every rep.' : 'Complete your reps'}</strong><span>{playerSetStarted ? 'Move with control, then mark this set complete.' : 'We’ll count you in before you begin.'}</span></div>}
           <div className="guided-coach-card"><span className="eyebrow">FORM COACH</span><div><b>GET INTO POSITION</b><span>{exerciseTechnique[activeItems[playerExerciseIndex]]?.setup}</span></div><div><b>COMMON MISTAKE</b><span>{exerciseTechnique[activeItems[playerExerciseIndex]]?.watch}</span></div><div><b>MAKE THIS ADJUSTMENT</b><span>{exerciseGuides[activeItems[playerExerciseIndex]]?.coaching}</span></div><div className="coach-encouragement">You’ve got this. Smooth reps. Steady breathing. One movement at a time.</div></div>
-          {playerCountdown>0 ? <button className="primary wide" disabled={playerPaused || playerTimerStarted || preStartCountdown>0} onClick={()=>setPreStartCountdown(1)}>{preStartCountdown > 0 ? 'Coach counting you in…' : playerTimerStarted ? 'Timer running…' : 'Begin set'} <ArrowRight size={17}/></button> : !playerSetStarted ? <button className="primary wide" disabled={preStartCountdown>0} onClick={()=>setPreStartCountdown(1)}>{preStartCountdown > 0 ? 'Coach counting you in…' : 'Begin set'} <ArrowRight size={17}/></button> : <button className="primary wide" onClick={()=>void completeGuidedSet()}>Set complete <Check size={17}/></button>}
+          {(playerCountdown>0 ? !playerTimerStarted : !playerSetStarted) ? <button className="primary wide" disabled={playerPaused || preStartCountdown!==0} onClick={beginLiveSet}>{preStartCountdown!==0 ? 'Get ready…' : 'Begin set'} <ArrowRight size={17}/></button> : <button className="primary wide" onClick={()=>void completeGuidedSet()}>Set complete <Check size={17}/></button>
           <div className="guided-controls"><button className="secondary" onClick={()=>setPlayerPaused(v=>!v)}>{playerPaused?'Resume':'Pause'}</button><button className="text-btn" onClick={skipGuidedExercise}>Skip exercise <ArrowRight size={15}/></button></div>
         </div>}
         {playerStage==='ready' && <div className="guided-workout-settings">
@@ -992,6 +1029,7 @@ export default function App() {
             <div className="guided-voice-settings"><label>COACH VOICE<select value={selectedVoiceURI} onChange={event=>{setSelectedVoiceURI(event.target.value);localStorage.setItem('formforge-voice-choice-v1',event.target.value);}}><option value="">Best available voice</option>{availableVoices.map(voice=><option key={voice.voiceURI} value={voice.voiceURI}>{voice.name} · {voice.lang}</option>)}</select></label><div className="guided-voice-actions"><span>Coach cues are spaced out to feel more natural.</span><button type="button" onClick={()=>{if(!('speechSynthesis' in window))return;const sample=new SpeechSynthesisUtterance('Welcome to FormForge. Move with control, breathe steadily, and own every rep.');const voice=availableVoices.find(item=>item.voiceURI===selectedVoiceURI);if(voice)sample.voice=voice;window.speechSynthesis.cancel();window.speechSynthesis.speak(sample);}}>Listen to sample</button></div></div>
           </div>}
         </div>}
+        {preStartCountdown!==0 && playerStage==='exercise' && <div className="guided-set-countdown-overlay" role="status" aria-live="assertive"><strong>{preStartCountdown===-1?'GO!':preStartCountdown}</strong></div>}
         {playerStage!=='ready' && <div className="guided-progress"><span style={{width:playerStage==='complete'?'100%':`${Math.round(((playerExerciseIndex+(playerSetNumber-1)/3)/activeItems.length)*100)}%`}}/></div>}
       </section>}
       {tab === 'home' && <>
