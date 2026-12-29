@@ -812,11 +812,21 @@ export default function App() {
 
   function beginLiveSet() {
     if (preStartCountdown !== 0) return;
-    // Stop any long coaching narration so the visual count-in and instant beeps stay clean.
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    // Invalidate the coach's queued narration as well as stopping the current utterance.
+    coachSequenceIdRef.current += 1;
+    if (coachGapTimerRef.current !== null) {
+      window.clearTimeout(coachGapTimerRef.current);
+      coachGapTimerRef.current = null;
+    }
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.pause();
+      window.speechSynthesis.cancel();
+    }
     if (!countdownAudioContextRef.current && typeof window !== 'undefined' && window.AudioContext) {
       try { countdownAudioContextRef.current = new window.AudioContext(); } catch { /* Visual countdown remains available without audio. */ }
     }
+    // Resume from this tap so iOS Safari allows the following short count-in tones.
     if (countdownAudioContextRef.current?.state === 'suspended') void countdownAudioContextRef.current.resume();
     setLiveRepCount(0);
     setLiveSetSeconds(0);
@@ -829,10 +839,8 @@ export default function App() {
     const duration = Number(target.match(/(\d+)[–-](\d+) sec/)?.[2] ?? 0);
     if (duration > 20 && playerCountdown === Math.ceil(duration / 2)) speakCoachSequence(['Halfway there.', 'Check your posture. Keep your breathing steady.']);
     else if (playerCountdown === 10) speakCoachSequence(['Ten seconds left.', 'Stay strong and keep the movement controlled.']);
-    else if (playerCountdown === 5) speakCoach('Five seconds. Finish with good form.');
-    else if (playerCountdown === 3) speakCoach('Three.');
-    else if (playerCountdown === 2) speakCoach('Two.');
-    else if (playerCountdown === 1) speakCoach('One. Finish strong.');
+    else if (playerCountdown === 5) speakCoach('Five seconds. Finish strong.');
+    // The final 3-2-1 is handled by the visual countdown and instant beeps, never TTS.
   }, [playerActive, voiceEnabled, playerStage, playerTimerStarted, playerCountdown, playerExerciseIndex]);
 
   useEffect(() => {
