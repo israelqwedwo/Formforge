@@ -111,14 +111,14 @@ const stickfitAnimations: Record<string, string> = {
   'arm-circles': 'arm-circles',
 };
 
-const openExerciseArt: Record<string, { slug: string; hold?: boolean }> = {
+const openExerciseArt: Record<string, { slug: string; hold?: boolean; sequence?: string[] }> = {
   'pike-push-ups': { slug: 'pike-push-up' },
   'close-grip-push-ups': { slug: 'diamond-push-up' },
   'forearm-plank': { slug: 'plank', hold: true },
   'diamond-push-ups': { slug: 'diamond-push-up' },
   'prone-flutter-kicks': { slug: 'flutter-kicks' },
   'superman-hold': { slug: 'superman' },
-  'prone-y-t-w-raises': { slug: 'prone-y-raise' },
+  'prone-y-t-w-raises': { slug: 'prone-y-raise', sequence: ['prone-y-raise', 'prone-t-raise', 'prone-w-raise'] },
   'bird-dog': { slug: 'bird-dog' },
   'bodyweight-squats': { slug: 'bodyweight-squat' },
   'reverse-lunges': { slug: 'reverse-lunge' },
@@ -144,9 +144,10 @@ function MovementAnimation({ name }: { name: string }) {
 
   useEffect(() => {
     if (!artwork || artwork.hold) return;
-    const id = window.setInterval(() => setFrame(value => value === 0 ? 1 : 0), 1700);
+    const totalFrames = artwork.sequence?.length || 2;
+    const id = window.setInterval(() => setFrame(value => (value + 1) % totalFrames), 1700);
     return () => window.clearInterval(id);
-  }, [key, artwork?.hold]);
+  }, [key, artwork?.hold, artwork?.sequence?.length]);
 
   const artBase = artwork
     ? `https://cdn.jsdelivr.net/gh/hitmanrepo/open-exercise-illustrations@main/images/${artwork.slug}/`
@@ -162,7 +163,7 @@ function MovementAnimation({ name }: { name: string }) {
       : !failed && artwork && artBase
         ? artwork.hold
           ? <img className="guided-asset-image guided-asset-still is-visible" src={`${artBase}hold.webp`} alt="" aria-hidden="true" onError={() => setFailed(true)} />
-          : <><img className={`guided-asset-image guided-asset-still ${frame === 0 ? 'is-visible' : ''}`} src={`${artBase}start.webp`} alt="" aria-hidden="true" onError={() => setFailed(true)} /><img className={`guided-asset-image guided-asset-still ${frame === 1 ? 'is-visible' : ''}`} src={`${artBase}end.webp`} alt="" aria-hidden="true" onError={() => setFailed(true)} /></>
+          : (artwork.sequence || [artwork.slug, artwork.slug]).map((slug, index) => <img key={slug} className={`guided-asset-image guided-asset-still ${frame === index ? 'is-visible' : ''}`} src={`https://cdn.jsdelivr.net/gh/hitmanrepo/open-exercise-illustrations@main/images/${slug}/${artwork.sequence ? 'start' : index === 0 ? 'start' : 'end'}.webp`} alt="" aria-hidden="true" onError={() => setFailed(true)} />)
         : <div className="guided-asset-fallback"><span>{name.toUpperCase()}</span><small>Follow the movement cues below</small></div>}
     <div className="motion-figure" aria-hidden="true">
       <i className="motion-head" /><i className="motion-torso" /><i className="motion-arm motion-arm-left" /><i className="motion-arm motion-arm-right" /><i className="motion-leg motion-leg-left" /><i className="motion-leg motion-leg-right" />
