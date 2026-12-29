@@ -817,7 +817,7 @@ export default function App() {
     const timed = prescribedTarget(activeItems[0]).match(/(\d+)[–-](\d+) sec/);
     setPlayerCountdown(timed ? Number(timed[2]) : 0);
     setPlayerTimerStarted(false); setPreStartCountdown(0); setPlayerSetStarted(false);
-    setPlayerStage('ready'); setPlayerActive(true);
+    setPlayerStage('ready'); setWorkoutSettingsOpen(false); setPlayerActive(true);
   }
 
   function beginGuidedExercise() {
