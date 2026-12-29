@@ -102,20 +102,67 @@ const cooldownSteps = [
 ];
 
 
-const exerciseDemoVideos: Record<string, string> = {
+const stickfitAnimations: Record<string, string> = {
   'push-ups': 'push-up',
-  'glute-bridges': 'bodyweight-glute-bridge',
+  'glute-bridges': 'glute-bridge',
+  'plank-shoulder-taps': 'shoulder-taps',
+  'mountain-climbers': 'mountain-climbers',
+  'march-in-place': 'march-in-place',
+  'arm-circles': 'arm-circles',
+};
+
+const openExerciseArt: Record<string, { slug: string; hold?: boolean }> = {
+  'pike-push-ups': { slug: 'pike-push-up' },
+  'close-grip-push-ups': { slug: 'diamond-push-up' },
+  'forearm-plank': { slug: 'plank', hold: true },
+  'diamond-push-ups': { slug: 'diamond-push-up' },
+  'prone-flutter-kicks': { slug: 'flutter-kicks' },
+  'superman-hold': { slug: 'superman' },
+  'prone-y-t-w-raises': { slug: 'prone-y-raise' },
+  'bird-dog': { slug: 'bird-dog' },
+  'bodyweight-squats': { slug: 'bodyweight-squat' },
+  'reverse-lunges': { slug: 'reverse-lunge' },
+  'glute-bridges': { slug: 'glute-bridge' },
+  'dead-bug': { slug: 'dead-bug' },
+  'plank-shoulder-taps': { slug: 'plank-shoulder-tap' },
+  'tempo-squats': { slug: 'bodyweight-squat' },
+  'hip-hinges': { slug: 'bodyweight-good-mornings' },
+  'easy-bodyweight-squats': { slug: 'bodyweight-squat' },
 };
 
 function MovementAnimation({ name }: { name: string }) {
   const key = exerciseKey(name);
-  const videoSlug = exerciseDemoVideos[key];
-  const videoUrl = videoSlug
-    ? `https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.2.0/media/video/${videoSlug}.mp4`
+  const stickfitMove = stickfitAnimations[key];
+  const artwork = openExerciseArt[key];
+  const [frame, setFrame] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const frameCount = artwork?.hold ? 1 : 2;
+
+  useEffect(() => {
+    setFrame(0);
+    setFailed(false);
+  }, [key]);
+
+  useEffect(() => {
+    if (!artwork || artwork.hold) return;
+    const id = window.setInterval(() => setFrame(value => value === 0 ? 1 : 0), 1700);
+    return () => window.clearInterval(id);
+  }, [key, artwork?.hold]);
+
+  const artUrl = artwork
+    ? `https://cdn.jsdelivr.net/gh/hitmanrepo/open-exercise-illustrations@main/images/${artwork.slug}/${artwork.hold ? 'hold' : frame === 0 ? 'start' : 'end'}.webp`
     : null;
-  return <div className={`guided-motion guided-motion-${key}${videoUrl ? ' has-demo-video' : ''}`} role="img" aria-label={`${videoUrl ? 'Exercise video demonstration' : 'Movement illustration'}: ${name}`}>
+  const stickfitUrl = stickfitMove
+    ? `https://hammaadworks.github.io/stickfit/animations/svg/${stickfitMove}.svg?color=C6FF00&bg=transparent&size=420&speed=1`
+    : null;
+
+  return <div className={`guided-motion guided-motion-${key} has-asset-visual`} role="img" aria-label={`Exercise demonstration: ${name}`}>
     <div className="motion-floor" />
-    {videoUrl && <video className="guided-demo-video" src={videoUrl} autoPlay muted loop playsInline preload="metadata" aria-label={`${name} demonstration`} onError={event => { event.currentTarget.style.display = 'none'; event.currentTarget.parentElement?.classList.add('video-failed'); }} />}
+    {!failed && stickfitUrl
+      ? <img className="guided-asset-image guided-asset-animation" src={stickfitUrl} alt="" aria-hidden="true" onError={() => setFailed(true)} />
+      : !failed && artUrl
+        ? <img className="guided-asset-image guided-asset-still" src={artUrl} alt="" aria-hidden="true" onError={() => setFailed(true)} />
+        : <div className="guided-asset-fallback"><span>{name.toUpperCase()}</span><small>Follow the movement cues below</small></div>}
     <div className="motion-figure" aria-hidden="true">
       <i className="motion-head" /><i className="motion-torso" /><i className="motion-arm motion-arm-left" /><i className="motion-arm motion-arm-right" /><i className="motion-leg motion-leg-left" /><i className="motion-leg motion-leg-right" />
     </div>
