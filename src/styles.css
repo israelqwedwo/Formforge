@@ -2616,3 +2616,21 @@ html, body, #root, #root *, #root *::before, #root *::after {
 @media(prefers-reduced-motion:reduce){
   .shell .guided-motion .guided-asset-still{transition:none!important;}
 }
+
+
+/* Video-only exercise player: primary CC0 clips with secondary MP4 fallback. */
+.shell .guided-motion.has-demo-video{overflow:hidden!important;isolation:isolate!important;}
+.shell .guided-motion.has-demo-video .motion-figure{display:none!important;}
+.shell .guided-motion.has-demo-video .guided-demo-video{
+  position:absolute!important;inset:4% 4% 12%!important;z-index:2!important;
+  display:block!important;width:92%!important;height:84%!important;
+  object-fit:contain!important;background:transparent!important;border:0!important;
+}
+.shell .guided-motion.has-demo-video .motion-floor{z-index:1!important;}
+.shell .guided-motion.has-demo-video .motion-caption{z-index:4!important;}
+.shell .guided-motion .guided-video-unavailable{
+  position:absolute!important;inset:0!important;z-index:2!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:10px!important;
+  padding:24px!important;text-align:center!important;color:#FFFFFF!important;
+}
+.shell .guided-motion .guided-video-unavailable span{color:#9BA1A9!important;font-size:12px!important;letter-spacing:.04em!important;}
