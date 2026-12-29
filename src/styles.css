@@ -1968,3 +1968,73 @@ html, body, #root, #root *, #root *::before, #root *::after {
   margin-bottom:0!important;
   box-sizing:border-box!important;
 }
+
+
+/* Guided player-only layout corrections. */
+.shell .guided-player{
+  padding-top:48px!important;
+  padding-left:16px!important;
+  padding-right:16px!important;
+}
+.shell .guided-topbar{
+  position:relative!important;
+  top:auto!important;
+  z-index:1!important;
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  justify-content:space-between!important;
+  align-items:center!important;
+  gap:12px!important;
+  padding:16px!important;
+  min-width:0!important;
+}
+.shell .guided-topbar-left{
+  display:flex!important;
+  align-items:center!important;
+  gap:8px!important;
+  flex:0 0 auto!important;
+  min-width:0!important;
+}
+.shell .guided-topbar-left>button{flex-shrink:0!important;white-space:nowrap!important}
+.shell .guided-topbar .guided-elapsed{
+  flex:0 0 auto!important;
+  flex-shrink:0!important;
+  margin-left:0!important;
+  min-width:0!important;
+  padding:8px 10px!important;
+}
+.shell .guided-topbar .guided-elapsed strong{font-size:14px!important;line-height:1.2!important}
+.shell .guided-topbar .guided-elapsed small{font-size:8px!important}
+.shell .guided-voice-settings{
+  position:static!important;
+  top:auto!important;
+  bottom:auto!important;
+  z-index:auto!important;
+  transform:none!important;
+}
+.shell .guided-ready-list{
+  width:100%!important;
+  box-sizing:border-box!important;
+  padding-left:16px!important;
+  padding-right:16px!important;
+}
+.shell .guided-ready-list>div{
+  grid-template-columns:32px minmax(0,1fr) auto!important;
+  padding-left:0!important;
+  padding-right:0!important;
+  overflow:visible!important;
+}
+.shell .guided-ready-list>div>span{
+  width:32px!important;
+  min-width:32px!important;
+  text-align:center!important;
+  flex-shrink:0!important;
+  display:block!important;
+}
+.shell .guided-music-panel .music-title small{color:var(--muted)!important}
+@media(max-width:420px){
+  .shell .guided-topbar{gap:8px!important;padding:12px 4px!important}
+  .shell .guided-topbar-left{gap:6px!important}
+  .shell .guided-topbar-left>button{padding-left:8px!important;padding-right:8px!important;font-size:11px!important}
+  .shell .guided-topbar .guided-elapsed{padding:7px 8px!important;min-width:88px!important}
+}
