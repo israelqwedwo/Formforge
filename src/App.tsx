@@ -824,6 +824,10 @@ export default function App() {
 
   function beginLiveSet() {
     if (preStartCountdown !== 0) return;
+    if (!countdownAudioContextRef.current && typeof window !== 'undefined' && window.AudioContext) {
+      try { countdownAudioContextRef.current = new window.AudioContext(); } catch { /* Visual countdown remains available without audio. */ }
+    }
+    if (countdownAudioContextRef.current?.state === 'suspended') void countdownAudioContextRef.current.resume();
     setLiveRepCount(0);
     setLiveSetSeconds(0);
     setPreStartCountdown(3);
