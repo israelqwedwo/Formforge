@@ -2313,3 +2313,39 @@ html, body, #root, #root *, #root *::before, #root *::after {
     padding-right:18px!important;
   }
 }
+
+
+/* GUIDED PLAYER — keep every prescribed target on one clean line. */
+.shell .guided-player .guided-exercise .guided-target{
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  align-items:baseline!important;
+  justify-content:flex-start!important;
+  gap:8px!important;
+  width:100%!important;
+  min-width:0!important;
+  white-space:nowrap!important;
+  overflow:visible!important;
+  box-sizing:border-box!important;
+}
+.shell .guided-player .guided-exercise .guided-target>strong{
+  display:block!important;
+  flex:0 1 auto!important;
+  min-width:0!important;
+  max-width:100%!important;
+  white-space:nowrap!important;
+  overflow:visible!important;
+  font-size:clamp(44px,12vw,64px)!important;
+  line-height:1!important;
+  letter-spacing:-.06em!important;
+  font-weight:950!important;
+}
+.shell .guided-player .guided-exercise .guided-target>small{
+  display:block!important;
+  flex:0 0 auto!important;
+  flex-shrink:0!important;
+  margin-left:auto!important;
+  white-space:nowrap!important;
+  font-size:32px!important;
+  line-height:1!important;
+}
