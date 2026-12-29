@@ -2262,3 +2262,50 @@ html, body, #root, #root *, #root *::before, #root *::after {
   font-size:18px!important;
   font-weight:750!important;
 }
+
+
+/* GLOBAL MOBILE GUTTER — keep page content comfortably inside device edges. */
+.shell,
+.shell *{
+  box-sizing:border-box;
+}
+.shell>header{
+  padding-left:22px!important;
+  padding-right:22px!important;
+}
+.shell main{
+  padding-left:22px!important;
+  padding-right:22px!important;
+}
+@media(max-width:480px){
+  .shell>header{
+    padding-left:22px!important;
+    padding-right:22px!important;
+  }
+  .shell main{
+    padding-left:22px!important;
+    padding-right:22px!important;
+  }
+}
+/* Keep the guided player itself full-screen while its inner content uses safe gutters. */
+.shell .guided-player{
+  padding-left:22px!important;
+  padding-right:22px!important;
+}
+.shell .guided-player .guided-topbar{
+  padding-left:0!important;
+  padding-right:0!important;
+}
+.shell .guided-player .guided-exercise,
+.shell .guided-player .guided-center{
+  width:100%!important;
+  max-width:620px!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+}
+@media(max-width:480px){
+  .shell .guided-player{
+    padding-left:18px!important;
+    padding-right:18px!important;
+  }
+}
