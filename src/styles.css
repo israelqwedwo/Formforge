@@ -2390,3 +2390,89 @@ html, body, #root, #root *, #root *::before, #root *::after {
   white-space:nowrap!important;
   overflow:visible!important;
 }
+
+
+/* TRAIN GLOBAL BUG FIXES — safe-area player bar, motion fallback, and card gutters. */
+.shell .guided-player{
+  position:fixed!important;inset:0!important;z-index:1000!important;
+  min-height:100dvh!important;height:100dvh!important;overflow-y:auto!important;
+  overscroll-behavior:contain!important;padding:0 0 calc(26px + env(safe-area-inset-bottom))!important;
+  background:#0A0A0A!important;
+}
+.shell .guided-player .guided-topbar{
+  position:sticky!important;top:0!important;z-index:50!important;
+  display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;
+  gap:8px!important;min-height:56px!important;height:auto!important;
+  padding:calc(env(safe-area-inset-top) + 16px) 18px 10px!important;
+  background:#0A0A0A!important;box-sizing:border-box!important;
+  border-bottom:1px solid #26281F!important;
+}
+.shell .guided-player .guided-topbar-left{display:flex!important;align-items:center!important;gap:8px!important;min-width:0!important;flex:0 1 auto!important}
+.shell .guided-player .guided-topbar-left>button{min-height:38px!important;flex:0 0 auto!important;padding:0 10px!important;white-space:nowrap!important}
+.shell .guided-player .guided-elapsed{display:flex!important;flex:0 0 auto!important;align-items:flex-end!important;justify-content:center!important;gap:2px!important;margin:0!important;padding:4px 0 4px 4px!important;min-width:0!important;text-align:right!important}
+.shell .guided-player .guided-elapsed small{font-size:8px!important;line-height:1.1!important;white-space:nowrap!important}
+.shell .guided-player .guided-elapsed strong{font-size:18px!important;line-height:1.1!important;white-space:nowrap!important}
+.shell .guided-player .guided-center,.shell .guided-player .guided-exercise{box-sizing:border-box!important;padding:18px 20px 24px!important;width:100%!important;max-width:620px!important;margin-left:auto!important;margin-right:auto!important}
+.shell .guided-player .guided-ready-list{box-sizing:border-box!important;width:100%!important;padding:0 20px!important}
+.shell .guided-player .guided-ready-list>div{display:grid!important;grid-template-columns:28px minmax(0,1fr) auto!important;align-items:center!important;gap:12px!important;min-width:0!important;padding:13px 0!important;box-sizing:border-box!important}
+.shell .guided-player .guided-ready-list>div>span{width:28px!important;min-width:28px!important;flex-shrink:0!important}
+.shell .guided-player .guided-ready-list>div>b{min-width:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+.shell .guided-player .guided-ready-list>div>small{flex-shrink:0!important;white-space:nowrap!important}
+.shell .guided-player .guided-target,.shell .guided-player .guided-coach-card,.shell .guided-player .guided-routine-card,.shell .guided-player .guided-reps,.shell .guided-player .guided-countdown,.shell .guided-player .guided-controls{box-sizing:border-box!important;max-width:100%!important;margin-left:0!important;margin-right:0!important}
+.shell .guided-player .guided-target{padding:20px!important}
+.shell .guided-player .guided-coach-card{padding:18px!important}
+.shell .guided-player .guided-routine-card{padding:20px!important}
+.shell .guided-player .guided-exercise .guided-meta{padding:0!important;gap:12px!important;min-width:0!important}
+.shell .guided-player .guided-exercise .guided-meta>span{min-width:0!important;white-space:nowrap!important}
+.shell .train-page .exercise-panel{box-sizing:border-box!important;max-width:100%!important;overflow:hidden!important}
+.shell .train-page .exercise-panel>.exercise{
+  display:flex!important;align-items:center!important;gap:12px!important;
+  width:100%!important;min-width:0!important;padding:14px 20px!important;box-sizing:border-box!important;
+}
+.shell .train-page .exercise-panel>.exercise .exercise-thumb{
+  flex:0 0 28px!important;width:28px!important;height:28px!important;min-width:28px!important;border-radius:8px!important;
+}
+.shell .train-page .exercise-panel>.exercise .exercise-thumb img{display:none!important}
+.shell .train-page .exercise-panel>.exercise .exercise-thumb .exercise-thumb-fallback{display:grid!important;position:static!important;font-size:11px!important}
+.shell .train-page .exercise-panel>.exercise .exercise-thumb .exercise-thumb-check{display:none!important}
+.shell .train-page .exercise-panel>.exercise .exercise-row-copy{flex:1 1 0!important;min-width:0!important;overflow:hidden!important}
+.shell .train-page .exercise-panel>.exercise .exercise-row-title{display:flex!important;align-items:center!important;gap:8px!important;min-width:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+.shell .train-page .exercise-panel>.exercise .exercise-row-title .exercise-row-icon{flex:0 0 auto!important}
+.shell .train-page .exercise-panel>.exercise .exercise-row-copy>small{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+.shell .train-page .exercise-panel>.exercise .exercise-chevron{flex:0 0 auto!important}
+.shell .train-page .exercise-detail,.shell .train-page .coaching-cues-content,.shell .train-page .set-tracker{box-sizing:border-box!important;padding-left:20px!important;padding-right:20px!important;max-width:100%!important}
+.shell .guided-motion{
+  position:relative!important;display:block!important;width:100%!important;height:min(34vh,290px)!important;min-height:190px!important;
+  margin:14px 0 18px!important;overflow:hidden!important;border:1px solid #26281F!important;border-radius:20px!important;
+  background:radial-gradient(ellipse at 50% 35%,#242a20 0%,#151714 62%,#0A0B08 100%)!important;isolation:isolate!important;
+}
+.shell .guided-routine-card .guided-motion{height:170px!important;min-height:150px!important;margin:14px 0!important}
+.shell .motion-floor{position:absolute;left:12%;right:12%;bottom:24%;height:2px;background:#59634d;opacity:.75;box-shadow:0 0 18px #C6FF0030}
+.shell .motion-figure{position:absolute;left:50%;top:47%;width:150px;height:130px;transform:translate(-50%,-50%);animation:motion-body-cycle 2.4s ease-in-out infinite;transform-origin:50% 80%}
+.shell .motion-figure i{position:absolute;display:block;background:#C6FF00;box-shadow:0 0 12px #C6FF0038}
+.shell .motion-head{width:22px;height:22px;border-radius:50%;left:64px;top:4px}
+.shell .motion-torso{width:15px;height:62px;border-radius:10px;left:67px;top:29px;transform:rotate(12deg);transform-origin:50% 0}
+.shell .motion-arm{width:10px;height:54px;border-radius:9px;top:34px;transform-origin:50% 5px}
+.shell .motion-arm-left{left:59px;transform:rotate(48deg);animation:motion-arm-left 2.4s ease-in-out infinite}
+.shell .motion-arm-right{left:80px;transform:rotate(-48deg);animation:motion-arm-right 2.4s ease-in-out infinite}
+.shell .motion-leg{width:11px;height:58px;border-radius:9px;top:82px;transform-origin:50% 4px}
+.shell .motion-leg-left{left:64px;transform:rotate(22deg);animation:motion-leg-left 2.4s ease-in-out infinite}
+.shell .motion-leg-right{left:77px;transform:rotate(-22deg);animation:motion-leg-right 2.4s ease-in-out infinite}
+.shell .motion-caption{position:absolute;left:16px;bottom:12px;color:#9BA1A9!important;font-size:9px!important;font-weight:850!important;letter-spacing:1.5px!important}
+@keyframes motion-body-cycle{0%,100%{translate:0 0}50%{translate:0 9px}}
+@keyframes motion-arm-left{0%,100%{rotate:-8deg}50%{rotate:24deg}}
+@keyframes motion-arm-right{0%,100%{rotate:8deg}50%{rotate:-24deg}}
+@keyframes motion-leg-left{0%,100%{rotate:18deg}50%{rotate:-12deg}}
+@keyframes motion-leg-right{0%,100%{rotate:-18deg}50%{rotate:12deg}}
+.shell .guided-motion-push-ups .motion-figure,.shell .guided-motion-close-grip-push-ups .motion-figure,.shell .guided-motion-forearm-plank .motion-figure{top:55%;transform:translate(-50%,-50%) rotate(72deg);animation:motion-floor-cycle 2.2s ease-in-out infinite}
+.shell .guided-motion-pike-push-ups .motion-figure{top:53%;transform:translate(-50%,-50%) rotate(42deg);animation:motion-floor-cycle 2.2s ease-in-out infinite}
+.shell .guided-motion-march-in-place .motion-figure,.shell .guided-motion-arm-circles .motion-figure{animation:motion-body-cycle 1.4s ease-in-out infinite}
+@keyframes motion-floor-cycle{0%,100%{translate:0 0}50%{translate:0 10px}}
+@media(max-width:480px){
+ .shell .guided-player .guided-topbar{gap:5px!important;padding-left:14px!important;padding-right:14px!important}
+ .shell .guided-player .guided-topbar-left{gap:5px!important}
+ .shell .guided-player .guided-topbar-left>button{padding:0 8px!important;font-size:10px!important}
+ .shell .guided-player .guided-elapsed small{font-size:7px!important}
+ .shell .guided-player .guided-elapsed strong{font-size:17px!important}
+ .shell .train-page .exercise-panel>.exercise{padding-left:20px!important;padding-right:20px!important}
+}
