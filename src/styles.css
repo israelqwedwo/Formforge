@@ -2578,3 +2578,15 @@ html, body, #root, #root *, #root *::before, #root *::after {
   0%,100%{rotate:0deg}
   48%,58%{rotate:28deg}
 }
+
+
+/* FREE EXERCISE DEMOS — real, muted looping MP4s from the CC0 Workout Free Videos library. */
+.shell .guided-motion.has-demo-video{overflow:hidden!important;}
+.shell .guided-motion .guided-demo-video{
+  position:absolute!important;inset:0!important;z-index:2!important;
+  display:block!important;width:100%!important;height:100%!important;
+  object-fit:contain!important;background:transparent!important;
+}
+.shell .guided-motion.has-demo-video:not(.video-failed) .motion-figure{display:none!important;}
+.shell .guided-motion.has-demo-video:not(.video-failed) .motion-floor{z-index:1!important;}
+.shell .guided-motion.has-demo-video .motion-caption{z-index:3!important;}
