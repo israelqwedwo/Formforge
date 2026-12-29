@@ -1970,16 +1970,12 @@ html, body, #root, #root *, #root *::before, #root *::after {
 }
 
 
-/* Guided player-only layout corrections. */
-.shell .guided-player{
-  padding-top:48px!important;
-  padding-left:16px!important;
-  padding-right:16px!important;
-}
+/* Guided player-only layout corrections — sticky controls, normal-flow coach selector. */
 .shell .guided-topbar{
-  position:relative!important;
-  top:auto!important;
-  z-index:1!important;
+  position:sticky!important;
+  top:0!important;
+  z-index:50!important;
+  background:#0A0A0A!important;
   display:flex!important;
   flex-wrap:nowrap!important;
   justify-content:space-between!important;
@@ -1987,6 +1983,7 @@ html, body, #root, #root *, #root *::before, #root *::after {
   gap:12px!important;
   padding:16px!important;
   min-width:0!important;
+  box-sizing:border-box!important;
 }
 .shell .guided-topbar-left{
   display:flex!important;
@@ -2009,7 +2006,7 @@ html, body, #root, #root *, #root *::before, #root *::after {
   position:static!important;
   top:auto!important;
   bottom:auto!important;
-  z-index:auto!important;
+  z-index:unset!important;
   transform:none!important;
 }
 .shell .guided-ready-list{
@@ -2032,9 +2029,3 @@ html, body, #root, #root *, #root *::before, #root *::after {
   display:block!important;
 }
 .shell .guided-music-panel .music-title small{color:var(--muted)!important}
-@media(max-width:420px){
-  .shell .guided-topbar{gap:8px!important;padding:12px 4px!important}
-  .shell .guided-topbar-left{gap:6px!important}
-  .shell .guided-topbar-left>button{padding-left:8px!important;padding-right:8px!important;font-size:11px!important}
-  .shell .guided-topbar .guided-elapsed{padding:7px 8px!important;min-width:88px!important}
-}
