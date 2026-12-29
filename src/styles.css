@@ -2590,3 +2590,29 @@ html, body, #root, #root *, #root *::before, #root *::after {
 .shell .guided-motion.has-demo-video:not(.video-failed) .motion-figure{display:none!important;}
 .shell .guided-motion.has-demo-video:not(.video-failed) .motion-floor{z-index:1!important;}
 .shell .guided-motion.has-demo-video .motion-caption{z-index:3!important;}
+
+
+/* Licensed exercise visuals: real Stickfit SVG loops and CC0 start/end pose art. */
+.shell .guided-motion.has-asset-visual{overflow:hidden!important;isolation:isolate!important;}
+.shell .guided-motion.has-asset-visual .motion-figure{display:none!important;}
+.shell .guided-motion.has-asset-visual .motion-floor{z-index:0!important;}
+.shell .guided-motion .guided-asset-image{
+  position:absolute!important;inset:5% 5% 12%!important;z-index:2!important;
+  display:block!important;width:90%!important;height:83%!important;
+  max-width:100%!important;object-fit:contain!important;
+  background:transparent!important;border:0!important;border-radius:0!important;
+  transition:opacity .55s ease!important;pointer-events:none!important;
+}
+.shell .guided-motion .guided-asset-animation{inset:2% 8% 10%!important;width:84%!important;height:88%!important;}
+.shell .guided-motion .guided-asset-still{opacity:0!important;}
+.shell .guided-motion .guided-asset-still.is-visible{opacity:1!important;}
+.shell .guided-motion .motion-caption{z-index:4!important;}
+.shell .guided-motion .guided-asset-fallback{
+  position:absolute!important;inset:0!important;z-index:2!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:10px!important;
+  color:#FFFFFF!important;text-align:center!important;letter-spacing:2px!important;
+}
+.shell .guided-motion .guided-asset-fallback small{color:#9BA1A9!important;font-size:12px!important;letter-spacing:.04em!important;}
+@media(prefers-reduced-motion:reduce){
+  .shell .guided-motion .guided-asset-still{transition:none!important;}
+}
