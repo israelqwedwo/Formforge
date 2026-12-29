@@ -339,6 +339,7 @@ export default function App() {
   const [playerSetStarted, setPlayerSetStarted] = useState(false);
   const [liveSetSeconds, setLiveSetSeconds] = useState(0);
   const [liveRepCount, setLiveRepCount] = useState(0);
+  const countdownAudioContextRef = useRef<AudioContext | null>(null);
 
   const [expandedExercise, setExpandedExercise] = useState<string | null>(null);
   const [expandedCoaching, setExpandedCoaching] = useState<string | null>(null);
@@ -437,7 +438,7 @@ export default function App() {
     const next = !voiceEnabled;
     setVoiceEnabled(next);
     localStorage.setItem('formforge-voice-coach-v1', String(next));
-    if (!next && 'speechSynthesis' in window) { coachSequenceIdRef.current += 1; window.speechSynthesis.cancel(); if (coachGapTimerRef.current !== null) window.clearTimeout(coachGapTimerRef.current); if (preStartCountdown === 1) { setPreStartCountdown(0); if (playerCountdown > 0) setPlayerTimerStarted(true); else setPlayerSetStarted(true); } }
+    if (!next && 'speechSynthesis' in window) { coachSequenceIdRef.current += 1; window.speechSynthesis.cancel(); if (coachGapTimerRef.current !== null) window.clearTimeout(coachGapTimerRef.current); }
   }
 
   useEffect(() => {
@@ -768,13 +769,49 @@ export default function App() {
   }, [playerActive, preStartCountdown]);
 
   useEffect(() => {
-    if (!playerActive || preStartCountdown !== -1) return;
-    const timer = window.setTimeout(() => {
-      setPreStartCountdown(0);
+    if (typeof window === 'undefined') return;
+    const AudioContextClass = window.AudioContext;
+    if (!AudioContextClass || countdownAudioContextRef.current) return;
+    try { countdownAudioContextRef.current = new AudioContextClass(); } catch { /* Audio is optional; visual countdown still works. */ }
+    return () => { void countdownAudioContextRef.current?.close(); countdownAudioContextRef.current = null; };
+  }, []);
+
+  function playCountdownBeep(isGo = false) {
+    const context = countdownAudioContextRef.current;
+    if (!context) return;
+    if (context.state === 'suspended') void context.resume();
+    try {
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      const now = context.currentTime;
+      const duration = isGo ? 0.22 : 0.1;
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(isGo ? 1320 : 880, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(isGo ? 0.2 : 0.14, now + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      oscillator.start(now);
+      oscillator.stop(now + duration + 0.015);
+      oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
+    } catch { /* A blocked audio device must never block the workout. */ }
+  }
+
+  useEffect(() => {
+    if (!playerActive || preStartCountdown === 0) return;
+    if (preStartCountdown === -1) {
+      playCountdownBeep(true);
       setLiveSetSeconds(0);
       setLiveRepCount(0);
       if (playerCountdown > 0) setPlayerTimerStarted(true);
       else setPlayerSetStarted(true);
+      const timer = window.setTimeout(() => setPreStartCountdown(0), 800);
+      return () => window.clearTimeout(timer);
+    }
+    playCountdownBeep(false);
+    const timer = window.setTimeout(() => {
+      setPreStartCountdown(value => value === 1 ? -1 : value - 1);
     }, 1000);
     return () => window.clearTimeout(timer);
   }, [playerActive, preStartCountdown, playerCountdown]);
@@ -790,7 +827,6 @@ export default function App() {
     setLiveRepCount(0);
     setLiveSetSeconds(0);
     setPreStartCountdown(3);
-    if (voiceEnabled) speakCoachSequence(['Three.', 'Two.', 'One.', 'Let’s go! You’ve got this.']);
   }
 
   useEffect(() => {
