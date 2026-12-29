@@ -2349,3 +2349,44 @@ html, body, #root, #root *, #root *::before, #root *::after {
   font-size:32px!important;
   line-height:1!important;
 }
+
+
+/* GUIDED PLAYER — stack TARGET above the prescribed reps/time value. */
+.shell .guided-player .guided-exercise .guided-target{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:flex-start!important;
+  gap:4px!important;
+  width:100%!important;
+  min-width:0!important;
+  padding:20px!important;
+  white-space:normal!important;
+  overflow:visible!important;
+  box-sizing:border-box!important;
+}
+.shell .guided-player .guided-exercise .guided-target>small{
+  order:0!important;
+  display:block!important;
+  flex:none!important;
+  margin:0!important;
+  color:#9BA1A9!important;
+  font-size:12px!important;
+  line-height:1.2!important;
+  letter-spacing:2px!important;
+  white-space:nowrap!important;
+}
+.shell .guided-player .guided-exercise .guided-target>strong{
+  order:1!important;
+  display:block!important;
+  flex:none!important;
+  min-width:0!important;
+  max-width:100%!important;
+  margin:0!important;
+  color:#FFFFFF!important;
+  font-size:clamp(42px,14vw,56px)!important;
+  line-height:1!important;
+  letter-spacing:-.06em!important;
+  white-space:nowrap!important;
+  overflow:visible!important;
+}
